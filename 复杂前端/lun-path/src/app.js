@@ -3,7 +3,7 @@ import { groveCategories } from '../shared/grove-categories.js';
 import { intake, persistIntake, recordCheck, submitPortrait, addReadingNote, removeReadingNote, updateReadingNote } from './journal-state.js';
 import { papers } from '../shared/papers.js';
 import { escape } from './components.js';
-import { mountRecommendations, restoreSubmittedPortrait } from './recommendations.js';
+import { mountPaperSearch, mountRecommendations, restoreSubmittedPortrait } from './recommendations.js';
 import { mountHistory } from './learning-history.js';
 import { paperRoute } from './paper-route.js';
 
@@ -52,15 +52,16 @@ function render(){
   const isProfile=r.name==='profile';
   const isInitialPortrait=isProfile&&seg[1]==='initial';
   const isRecommendations=r.name==='recommendations';
+  const isSearch=isRecommendations&&seg[1]==='search';
   document.body.classList.toggle('is-profile',isProfile);
   document.body.classList.toggle('is-recommendations',isRecommendations);
   document.body.classList.toggle('is-category-blank',!isGrove&&!isJournal&&!isProfile&&!isReader&&!isShelf&&!isRecommendations);
   document.body.classList.toggle('is-journal',isJournal);
   document.body.classList.toggle('is-reader',isReader);
   document.body.classList.toggle('is-shelf',isShelf);
-  document.title=L('论径','Lun Jing')+' · '+(r.name==='overview'?L('全景','Overview'):isInitialPortrait?L('我的初始画像','My starting portrait'):isProfile?L('画像','Profile'):isRecommendations?L('论文推荐','Paper recommendations'):r.name==='read'?L('论文阅读','Reading'):r.name==='shelf'?L('论文书架','Shelf'):L('循径而读，渐入佳境。','Follow the path. Read your way in.'));
+  document.title=L('论径','Lun Jing')+' · '+(r.name==='overview'?L('全景','Overview'):isInitialPortrait?L('我的初始画像','My starting portrait'):isProfile?L('画像','Profile'):isSearch?L('检索论文','Search papers'):isRecommendations?L('论文推荐','Paper recommendations'):r.name==='read'?L('论文阅读','Reading'):r.name==='shelf'?L('论文书架','Shelf'):L('循径而读，渐入佳境。','Follow the path. Read your way in.'));
   if(window.parent!==window&&window.name==='blog-home-grove')
-    window.parent.postMessage({type:'scene-route',name:r.name},location.origin);
+    window.parent.postMessage({type:'scene-route',name:isSearch?'paper-search':r.name},location.origin);
   root.hidden=isGrove;host.hidden=!isGrove&&!(isJournal&&reveal);
   if(isGrove&&!host.querySelector('iframe'))host.innerHTML=`<main id="grove-main" tabindex="-1">${grove(context())}</main>`;
   const frame=host.querySelector('iframe');
@@ -90,8 +91,9 @@ function render(){
       L('学习记录','Learning history')+'"></section></main>';
     mountHistory(root.querySelector('.portrait-history'));
   }else if(isRecommendations){
-    root.innerHTML=navigation()+'<main id="main" class="portrait-view" tabindex="-1"><section id="recommendations" class="portrait-paper recommendation-paper" aria-label="'+L('论文推荐','Paper recommendations')+'"></section></main>';
-    mountRecommendations(root.querySelector('#recommendations'),language);
+    root.innerHTML=navigation()+'<main id="main" class="portrait-view" tabindex="-1"><section id="recommendations" class="portrait-paper recommendation-paper" aria-label="'+(isSearch?L('检索论文','Search papers'):L('论文推荐','Paper recommendations'))+'"></section></main>';
+    const mount = isSearch ? mountPaperSearch : mountRecommendations;
+    mount(root.querySelector('#recommendations'),language);
   }else if(isReader){
     const [paperId,query='']=(seg[2]||'').split('?');
     const params=new URLSearchParams(query);
@@ -140,7 +142,7 @@ window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
   if(event.data?.type==='grove-mounted')frame.contentWindow.postMessage({type:'grove-state',state:groveState(context())},location.origin);
   if(event.data?.type==='grove-go'){
-    const allowed=['home','garden','overview','profile','journal',...groveCategories.map(c=>'shelf/'+c.id)];
+    const allowed=['home','garden','overview','profile','journal','recommendations/search',...groveCategories.map(c=>'shelf/'+c.id)];
     if(allowed.includes(event.data.path)){
       if(event.data.path==='journal'){
         const rect=frame.contentDocument.querySelector('.liquid-button--explore').getBoundingClientRect();

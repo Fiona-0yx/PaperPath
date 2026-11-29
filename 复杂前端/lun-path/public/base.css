@@ -72,7 +72,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #7d956b;outline-offset:5p
 .recommend-refresh:disabled{opacity:.55;cursor:wait}.recommend-status{font-size:13px;color:#636b57}
 .paper-search-form>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .paper-search-form input{min-width:0;flex:1 1 180px;border:1px solid #8a9279;border-radius:6px;padding:7px 10px;font:inherit;color:inherit;background:transparent}
+.paper-search-form .recommend-refresh{margin-right:0}
 .paper-search-results{overflow-wrap:anywhere}
+.paper-search-results mark{background:#f0dfaa;color:inherit}
 @media(max-width: 660px) {
   .is-profile .site-header, .is-recommendations .site-header { padding-right: 76px; }
 }

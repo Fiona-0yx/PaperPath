@@ -6,6 +6,17 @@ import HomeArticleList from "@/components/HomeArticle/home-article-list.vue";
 
 defineOptions({ name: "Home" });
 
+const introKey = "lunjing-personal-intro-v1";
+const introLimit = 120;
+
+function readIntro() {
+  try {
+    return (localStorage.getItem(introKey) || "").slice(0, introLimit);
+  } catch {
+    return "";
+  }
+}
+
 function journalState() {
   try {
     const saved = JSON.parse(localStorage.getItem("lunjing-intake-v1"));
@@ -32,12 +43,46 @@ const journal = ref(journalState());
 const openedPapers = ref(openedPaperCount());
 const paperArea = ref(null);
 const sceneRoute = ref("home");
+const intro = ref(readIntro());
+const introDraft = ref("");
+const editingIntro = ref(false);
+const introInput = ref(null);
+const introButton = ref(null);
+const introError = ref("");
+
+async function editIntro() {
+  introDraft.value = intro.value;
+  introError.value = "";
+  editingIntro.value = true;
+  await nextTick();
+  introInput.value?.focus();
+}
+
+async function closeIntro() {
+  editingIntro.value = false;
+  await nextTick();
+  introButton.value?.focus({ preventScroll: true });
+}
+
+function saveIntro() {
+  const value = introDraft.value.trim().slice(0, introLimit);
+  try {
+    if (value) localStorage.setItem(introKey, value);
+    else localStorage.removeItem(introKey);
+  } catch {
+    introError.value = "浏览器暂时无法保存简介。";
+    return;
+  }
+  intro.value = value;
+  closeIntro();
+}
 
 function restoreCards() {
   paperCards.value = recommendedArticles(savedReport());
   selected.value = sessionStorage.getItem("lun-path-selected") || "";
   journal.value = journalState();
   openedPapers.value = openedPaperCount();
+  intro.value = readIntro();
   const returning = sessionStorage.getItem("return-to-recommended-paper");
   if (returning) {
     sessionStorage.removeItem("return-to-recommended-paper");
@@ -73,6 +118,7 @@ function receivePaper(event) {
 function updateJournal(event) {
   if (event.key === "lunjing-intake-v1") journal.value = journalState();
   if (event.key === "lunjing-journal-v1") openedPapers.value = openedPaperCount();
+  if (event.key === introKey || event.key === null) intro.value = readIntro();
 }
 
 function showScene() {
@@ -92,7 +138,7 @@ onActivated(restoreCards);
 
 <template>
   <HomeHeader :class="{ 'profile-home': sceneRoute === 'profile' }" />
-  <main v-show="sceneRoute !== 'profile'" class="paper-home">
+  <main v-show="sceneRoute !== 'profile' && sceneRoute !== 'paper-search'" class="paper-home">
     <header class="paper-home-heading">
       <h2 id="paper-recommendation-title">推荐论文</h2>
     </header>
@@ -107,6 +153,19 @@ onActivated(restoreCards);
           <p class="paper-home-center-status">
             {{ journal.submitted ? "初始画像已提交" : journal.started ? "初始手账填写中" : "初始手账待填写" }}
           </p>
+          <form v-if="editingIntro" class="paper-home-intro" @submit.prevent="saveIntro" @keydown.esc.prevent="closeIntro">
+            <label for="paper-home-intro">个人简介</label>
+            <textarea id="paper-home-intro" ref="introInput" v-model="introDraft" :maxlength="introLimit" rows="3" />
+            <div class="paper-home-intro-actions">
+              <button type="submit">保存</button>
+              <button type="button" @click="closeIntro">取消</button>
+            </div>
+            <p v-if="introError" role="alert">{{ introError }}</p>
+          </form>
+          <div v-else class="paper-home-intro">
+            <p v-if="intro">{{ intro }}</p>
+            <button ref="introButton" type="button" @click="editIntro">{{ intro ? "编辑简介" : "添加简介" }}</button>
+          </div>
           <dl class="paper-home-center-stats">
             <div><dt>打开过的论文</dt><dd>{{ openedPapers }}</dd></div>
             <div><dt>推荐论文</dt><dd>{{ paperCards.length }}</dd></div>
@@ -116,9 +175,7 @@ onActivated(restoreCards);
             <a v-else class="paper-home-start" href="./lun-path/index.html#/journal" target="blog-home-grove" @click="showScene">
               {{ journal.started ? "继续手账" : "开始手账" }}
             </a>
-            <a href="./lun-path/index.html#/recommendations" target="blog-home-grove" @click="showScene">
-              {{ journal.submitted ? "推荐与检索" : "检索论文" }}
-            </a>
+            <a href="./lun-path/index.html#/recommendations/search" target="blog-home-grove" @click="showScene">检索论文</a>
             <a href="./lun-path/index.html#/overview" target="blog-home-grove" @click="showScene">浏览方向</a>
           </nav>
         </div>
@@ -205,6 +262,36 @@ onActivated(restoreCards);
 }
 .paper-home-center-identity h3 { margin: 0 0 .15rem; font-size: 1.125rem; }
 .paper-home-center-status { margin: .65rem 0 1rem; color: var(--recommend-muted); font-size: .875rem; }
+.paper-home-intro {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  margin-bottom: 1rem;
+  font-size: .875rem;
+}
+.paper-home-intro p { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.paper-home-intro textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .5rem;
+  border: 1px solid var(--recommend-border);
+  border-radius: .4rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  resize: vertical;
+}
+.paper-home-intro label { color: var(--recommend-muted); }
+.paper-home-intro button {
+  padding: .35rem .55rem;
+  border: 1px solid var(--recommend-border);
+  border-radius: .4rem;
+  background: transparent;
+  color: var(--recommend-accent);
+  cursor: pointer;
+}
+.paper-home-intro button:hover { background: #e9eddf; }
+.paper-home-intro-actions { display: flex; gap: .5rem; }
 .paper-home-center-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -242,7 +329,7 @@ onActivated(restoreCards);
 .paper-home-empty h3 { margin: 0 0 .5rem; font-size: 1.125rem; }
 .paper-home-empty p { margin: 0 0 .8rem; color: var(--recommend-muted); line-height: 1.55; }
 .paper-home-empty a { color: var(--recommend-accent); font-weight: 600; text-underline-offset: .2em; }
-.paper-home a:focus-visible { outline: 2px solid var(--recommend-accent); outline-offset: 3px; }
+.paper-home :is(a, button, textarea):focus-visible { outline: 2px solid var(--recommend-accent); outline-offset: 3px; }
 @media (max-width: 760px) {
   .paper-home-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tools" "list"; }
   .paper-home-center { position: static; }
