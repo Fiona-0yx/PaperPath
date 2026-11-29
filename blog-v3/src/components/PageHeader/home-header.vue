@@ -2,7 +2,6 @@
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import Waves from "@/components/WelcomeComps/waves.vue";
 
 const hero = ref(null);
 const scene = ref(null);
@@ -45,7 +44,6 @@ onBeforeUnmount(() => motion?.revert());
       title="论径 · 藤蔓探索与论文阅读"
       src="./lun-path/index.html#/home"
     ></iframe>
-    <Waves class="home-waves" />
   </div>
 </template>
 
@@ -63,10 +61,6 @@ onBeforeUnmount(() => motion?.revert());
     width: 100%;
     height: 100%;
     border: 0;
-  }
-
-  .home-waves {
-    pointer-events: none;
   }
 }
 </style>

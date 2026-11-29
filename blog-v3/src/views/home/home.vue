@@ -202,7 +202,6 @@ onActivated(restoreCards);
   margin: 0;
   overflow: hidden;
 }
-.profile-home :deep(.home-waves) { display: none; }
 .paper-home {
   --recommend-paper: #fffcf4;
   --recommend-border: #dedbc9;
