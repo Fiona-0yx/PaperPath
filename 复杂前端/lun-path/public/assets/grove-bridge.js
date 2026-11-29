@@ -22,21 +22,11 @@
     if(i>=2)stage.append(card);
     return card;
   });
-  document.querySelectorAll('.stat,.guides,.dock-mark,.dock-item--enter').forEach(el=>el.remove());
+  document.querySelectorAll('.stat,.guides,.dock-mark').forEach(el=>el.remove());
   const direction=document.createElement('p');direction.className='direction-label';stage.querySelector('.grove-intro').prepend(direction);
   const overviewTitle=document.createElement('h1');overviewTitle.className='overview-title';stage.append(overviewTitle);
   const cue=document.querySelector('.scroll');
   const nav=[...document.querySelectorAll('.dock-item')];
-  const searchLink=document.createElement('a');
-  searchLink.className='dock-item dock-search';
-  searchLink.href='/#/recommendations/search';
-  searchLink.dataset.grovePath='recommendations/search';
-  const searchIcon=document.createElement('span');
-  searchIcon.className='dock-search-icon';
-  searchIcon.setAttribute('aria-hidden','true');
-  const searchLabel=document.createTextNode('');
-  searchLink.append(searchIcon,searchLabel);
-  document.querySelector('.dock').append(searchLink);
   const navigate=path=>parent.postMessage({type:'grove-go',path},location.origin);
   const overview=()=>state.view==='overview';
   let pose={progress:0};
@@ -58,7 +48,7 @@
     const hasProgress=state.hasProgress;
     text('.liquid-button--explore .lbl',hasProgress?L('继续','Continue'):L('开始','Start'));
     document.querySelector('.liquid-button--explore').dataset.grovePath=hasProgress&&state.lastPaper?'paper/'+state.lastPaper:'journal';
-    const names=[['home',L('路径','Path')],['overview',L('全景','Overview')],['profile',L('画像','Profile')]];
+    const names=[['home',L('路径','Path')],['overview',L('全景','Overview')],['profile',L('画像','Profile')],['recommendations/search',L('检索','Search')]];
     nav.forEach((el,i)=>{
       const [path,label]=names[i];el.dataset.grovePath=path;el.href='/#/'+path;
       el.querySelector('span:not(.glyph)').textContent=label;
@@ -68,7 +58,6 @@
       if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
     });
     document.querySelector('.dock').setAttribute('aria-label',L('主导航','Primary navigation'));
-    searchLabel.data=L('检索','Search');
     cards.forEach((card,i)=>{
       const category=state.categories[i],number=String(i+1).padStart(2,'0');
       card.querySelector('.label').textContent=state.language==='en'?number:number+' / '+category.title.en;

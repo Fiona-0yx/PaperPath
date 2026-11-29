@@ -77,4 +77,5 @@ button:focus-visible,a:focus-visible{outline:2px solid #7d956b;outline-offset:5p
 .paper-search-results mark{background:#f0dfaa;color:inherit}
 @media(max-width: 660px) {
   .is-profile .site-header, .is-recommendations .site-header { padding-right: 76px; }
+  .site-header nav { gap: clamp(8px, 3vw, 20px); flex-wrap: wrap; }
 }

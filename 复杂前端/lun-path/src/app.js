@@ -24,8 +24,13 @@ function setLanguage(value){
 }
 // The embedded book and grove use the shell's language and journal state.
 window.journalShell={intake,save:persistIntake,recordCheck,submitPortrait,addReadingNote,removeReadingNote,updateReadingNote,setLanguage,get language(){return language}};
-const navigation=()=>`<header class="site-header"><nav aria-label="${L('主导航','Primary navigation')}">${[['home',L('路径','Path')],['overview',L('全景','Overview')],['profile',L('画像','Profile')]].map(([path,label])=>`<a href="#/${path}" ${route().name===path?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
-  <button class="profile-language" data-lang="${L('en','zh')}" lang="${L('en','zh-CN')}">${L('English','中文')}</button></header>`;
+const navigation=()=>{
+  const [page,section]=segments();
+  const active=page==='recommendations'&&section==='search'?'recommendations/search':page;
+  const links=[['home',L('路径','Path')],['overview',L('全景','Overview')],['profile',L('画像','Profile')],['recommendations/search',L('检索','Search')]];
+  return `<header class="site-header"><nav aria-label="${L('主导航','Primary navigation')}">${links.map(([path,label])=>`<a href="#/${path}" ${active===path?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+    <button class="profile-language" data-lang="${L('en','zh')}" lang="${L('en','zh-CN')}">${L('English','中文')}</button></header>`;
+};
 function shelfContent(categoryId){
   const category=groveCategories.find(c=>c.id===categoryId);
   const list=papers.filter(p=>p.categoryId===categoryId);

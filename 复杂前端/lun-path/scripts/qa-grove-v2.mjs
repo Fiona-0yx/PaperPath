@@ -17,7 +17,7 @@ try{
   await b.send('Page.navigate',{url:'http://127.0.0.1:5180/#/home'});
   await b.until(`${frame}?.contentWindow?.__ready === true`,60000);await b.delay(4500);
   await inside('w.__identity="preserved"');
-  check(await inside('d.querySelectorAll(".dock-item").length===3'),'exactly three navigation items');
+  check(await inside('d.querySelectorAll(".dock-item[data-dock]").length===4'),'four navigation items share the dock interaction');
   check(await inside('d.querySelectorAll(".card[data-category]").length===5'),'exactly five original cards');
   check(await inside('!/(60 FPS|4 VARIANTS|Canopy restored|Native species)/.test(d.body.innerText)'),'old showcase copy removed');
   check(await inside('getComputedStyle(d.querySelector(".ghost")).display==="none"'),'no transparent background wordmark');
@@ -55,14 +55,14 @@ try{
   check(await inside('[...d.querySelectorAll(".portal-media")].every(c=>getComputedStyle(c).clipPath==="none")'),'returning does not restart or crop photo reveals');
   await b.click('#grove-host [data-lang=en]');await b.delay(400);await b.shot('v2-overview-en');
   check(await inside('[...d.querySelectorAll(".card .label")].every(c=>/^0[1-5]$/.test(c.textContent))'),'English labels contain only numbers');
-  await nav('profile');check(await b.evaluate('document.querySelectorAll(".site-header nav a").length===3'),'profile links use the three approved destinations');
+  await nav('profile');check(await b.evaluate('!!document.querySelector(\'.site-header nav a[href="#/recommendations/search"]\')'),'profile links include paper search');
   await nav('home');check(await inside('w.__groveBuildCount===1&&w.__groveTravel.getState().progress===1'),'profile return preserves the path');
   await b.click('#grove-host [data-lang=zh]');
   await b.viewport(820,1180,true);await travel(0);await b.delay(700);await b.shot('v2-tablet-home');
   await nav('overview');await b.shot('v2-tablet-overview');
   await b.viewport(390,844,true);await b.delay(800);await b.shot('v2-mobile-overview');
   check(await inside('d.documentElement.scrollWidth<=w.innerWidth+1'),'mobile has no horizontal page overflow');
-  check(await inside('[...d.querySelectorAll(".dock-item")].every(c=>c.getBoundingClientRect().width>=80)'),'mobile navigation labels have room');
+  check(await inside('[...d.querySelectorAll(".dock-item")].every(c=>{const r=c.getBoundingClientRect();return r.left>=0&&r.right<=w.innerWidth&&c.scrollWidth<=c.clientWidth+1;})'),'mobile navigation labels fit on screen');
   await inside('d.querySelector(".hero").scrollTop=1000');await b.delay(250);await b.shot('v2-mobile-overview-bottom');
   await realClick('[data-category="natural-language"]');await b.until('location.hash==="#/shelf/natural-language"');
   check(true,'mobile overview last card is reachable and opens its white page');

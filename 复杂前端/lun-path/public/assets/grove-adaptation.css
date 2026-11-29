@@ -7,9 +7,6 @@ html,body{height:100%;overflow:hidden}
 .dock-wrap{top:25px;z-index:20}
 .dock-item{font-size:14px;min-height:40px}
 .dock-item span:not(.glyph){display:inline}
-.dock-search{clip-path:none!important}
-.dock-search-icon{position:relative;inline-size:10px;block-size:10px;margin-inline-end:3px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%}
-.dock-search-icon::after{content:"";position:absolute;inset-inline-start:7px;inset-block-start:7px;inline-size:5px;block-size:1.5px;background:currentColor;transform:rotate(45deg);transform-origin:left center}
 @media(max-width:420px){.dock:has(.dock-search) .dock-item{min-width:0;padding-inline:8px}}
 @media(max-width:900px){.dock-item{width:auto;min-width:82px;padding:0 12px;gap:6px}.play-wrap{display:block}}
 .grove-intro{
