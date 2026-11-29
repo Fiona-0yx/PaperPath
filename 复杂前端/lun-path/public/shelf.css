@@ -126,6 +126,15 @@
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+.dark .is-reader #app { background: var(--night-page); }
+.dark .is-shelf .site-header, .dark .is-shelf .site-header nav a,
+.dark .is-shelf .profile-language, .dark .shelf-head p,
+.dark .paper-zh, .dark .shelf-empty { color: var(--night-muted); }
+.dark .shelf-head h1, .dark .paper-meta h2 { color: var(--night-text); }
+.dark .shelf-head small, .dark .shelf-alternatives a { color: var(--night-accent); }
+.dark .paper-no, .dark .paper-diff { color: #e2ac8c; }
+.dark .paper-link, .dark .shelf-empty { background: var(--night-card); border-color: var(--night-line); }
+.dark .paper-link:hover, .dark .paper-link:focus-visible { border-color: var(--night-accent); }
 @media (max-width: 560px) {
   .paper-link { grid-template-columns: auto minmax(0, 1fr); }
   .paper-diff { grid-column: 2; justify-self: start; margin-top: 2px; }

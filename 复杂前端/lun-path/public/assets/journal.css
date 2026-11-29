@@ -76,13 +76,34 @@ body:not([data-spread=cover]) .loupe,body:not([data-spread=cover]) .zoomwrap,bod
 .stat-terms{list-style:none;margin:0;padding:0;font-size:.78em;line-height:1.5;color:#5b5044}
 .stat-terms li{display:flex;justify-content:space-between;gap:.6em;border-bottom:1px dotted #cdbfa9;padding:.15em 0;overflow-wrap:anywhere}
 .stat-terms li span{color:#8a7a64;white-space:nowrap}
+:root.dark{
+  color-scheme:dark;
+  --paper:#1c211c;
+  --ink:#e2e8df;
+  --ink-soft:#adb9ae;
+  --ink-faint:#a4b09f;
+  --hairline:#515749;
+}
+.dark body{color:var(--ink)}
+.dark .wash:after{background:linear-gradient(#1c211ce8,var(--paper))}
+.dark .sb-full > img,.dark .sb-half-img,.dark .face::before{filter:brightness(.25) saturate(.65)}
+.dark ::selection{background:#486348;color:#fff}
+.dark .face .gl{background:#a1ae96}
+.dark :is(.journal-nav a,.journal-nav button,.sb-caption,.journal-face p,.journal-face small,
+  .reading-observations ol,.reading-stats .stats-line,.reading-stats .stats-label,
+  .stat-grid dt,.stat-terms,.stat-terms li span){color:var(--ink-soft)}
+.dark :is(.journal-face h2,.journal-face.cover-title,.reading-observations h3,.reading-stats h3,.stat-grid dd){color:var(--ink)}
+.dark :is(.journal-face button,.journal-exits .done,.check-record summary){color:#adcba9;border-color:#7c9478}
+.dark .journal-face :is(input:not([type=radio]):not([type=checkbox]),select,textarea){background:#262e26;color:var(--ink);border-color:#7f8975}
+.dark :is(.reading-observations,.reading-stats,.stat-grid div,.stat-terms li){border-color:var(--hairline)}
+.dark :is(.completion-notice,.save-notice){color:#e7b597}
 @media(max-width:660px){
   .sb-3d{max-width:100vw}.journal-nav{padding:14px 5vw}
   .single-sheet .sb-book{aspect-ratio:auto;height:min(1020px,118svh);min-height:670px}
   .single-sheet .hero{padding-top:20px}
   .single-sheet .sb-full,.single-sheet .sb-half{height:100%}
   .single-sheet .sb-full img,.single-sheet .sb-half-img{height:100%}
-  .single-sheet .face{background-size:var(--bw) 100%}
+  .single-sheet .face::before{background-size:var(--bw) 100%}
   .single-sheet .journal-face.full{left:12%;width:76%;top:24.5%;bottom:24%;font-size:16px}
   .single-sheet .sb-book{margin-top:-12svh;margin-bottom:-12svh}
   .single-sheet .sb-caption{margin-top:5px}

@@ -418,13 +418,17 @@ onBeforeUnmount(() => {
   --paper-muted: #5c6960;
   --paper-line: var(--el-border-color-light, #e4e8e2);
   --paper-card: var(--card-bg, #fff);
+  color: var(--paper-text);
 }
 .paper-back { margin-bottom: 10px; font-size: 13px; }
 .paper-back a { color: var(--paper-accent); text-underline-offset: 4px; }
 .paper-back a:hover { text-decoration: underline; }
 :global(html.dark .article-center.paper-detail) {
-  --paper-accent: #b2ceb2;
-  --paper-muted: #acb9af;
+  --paper-accent: var(--lun-dark-accent);
+  --paper-text: var(--lun-dark-text);
+  --paper-muted: var(--lun-dark-muted);
+  --paper-line: var(--lun-dark-line);
+  --paper-card: var(--lun-dark-panel);
 }
 @media (max-width: 768px) {
   .article-center.paper-detail { width: calc(100% - 24px); padding: 10px 0 84px; }

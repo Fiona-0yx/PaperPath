@@ -110,16 +110,18 @@ watch(
           <img :src="item.article_cover" alt="" loading="lazy" decoding="async" />
         </div>
         <div class="paper-info">
-          <p v-if="item.categoryName || item.year || item.venue" class="paper-meta">
-            {{ [item.categoryName, item.venue, item.year].filter(Boolean).join(" · ") }}
-          </p>
           <h3 class="paper-title">{{ item.article_title }}</h3>
+          <p v-if="item.categoryName || item.year || item.venue" class="paper-meta">
+            <span v-if="item.year"><i class="iconfont icon-calendar2" aria-hidden="true"></i>{{ item.year }}</span>
+            <span v-if="item.categoryName"><i class="iconfont icon-folder" aria-hidden="true"></i>{{ item.categoryName }}</span>
+            <span v-if="item.venue">{{ item.venue }}</span>
+          </p>
           <p v-if="item.article_description && item.article_description !== item.venue" class="paper-description">
             {{ item.article_description }}
           </p>
           <p class="paper-action">
             {{ materialLabels[item.materialKind] }}
-            <span aria-hidden="true">{{ item.externalOnly ? '↗' : '→' }}</span>
+            <span aria-hidden="true">{{ item.externalOnly ? "↗" : "→" }}</span>
           </p>
         </div>
       </a>
@@ -266,7 +268,7 @@ watch(
 <style lang="scss" scoped>
 .paper-list {
   display: grid;
-  gap: .95rem;
+  gap: clamp(.85rem, 1.6vw, 1.25rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -274,55 +276,105 @@ watch(
 .paper-entry {
   display: grid;
   grid-template-areas: "text";
-  min-height: 10.75rem;
+  min-height: 15rem;
   border: 1px solid var(--recommend-border);
   border-radius: .7rem;
   overflow: hidden;
   color: var(--recommend-ink);
   background: var(--recommend-paper);
+  box-shadow: 0 2px 8px rgb(53 59 45 / 6%);
   text-decoration: none;
   scroll-margin: 2rem;
+  transition: transform .3s ease-in-out, box-shadow .3s ease-in-out, border-color .2s ease-in-out;
 }
 .paper-entry.has-cover {
-  grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
   grid-template-areas: "cover text";
 }
 .paper-list li:nth-child(even) .paper-entry.has-cover {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 32%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
   grid-template-areas: "text cover";
 }
-.paper-entry:hover, .paper-entry.paper-selected { border-color: var(--recommend-accent); }
-.paper-entry:focus-visible { outline: 2px solid var(--recommend-accent); outline-offset: 3px; }
+.paper-entry.paper-selected { border-color: var(--recommend-accent); }
+.paper-entry:focus-visible {
+  outline: 2px solid var(--recommend-accent);
+  outline-offset: 3px;
+}
+.paper-entry:is(:hover, :focus-visible) {
+  border-color: var(--recommend-accent);
+  box-shadow: var(--card-hover-box-shadow, 0 3px 6px 3px rgb(7 17 27 / 15%));
+}
+.paper-entry:is(:hover, :focus-visible) .paper-title { color: var(--recommend-accent); }
 .paper-selected .paper-title { view-transition-name: recommended-paper-title; }
-.paper-cover { grid-area: cover; position: relative; background: #e1e5d9; }
+.paper-cover { grid-area: cover; position: relative; overflow: hidden; background: var(--recommend-cover); }
 .paper-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .paper-info {
   grid-area: text;
   align-self: center;
   min-width: 0;
-  padding: clamp(.95rem, 2vw, 1.45rem);
+  padding: clamp(1rem, 2.4vw, 2rem);
   display: grid;
-  gap: .45rem;
+  gap: .65rem;
 }
-.paper-info > * { margin: 0; overflow-wrap: anywhere; }
-.paper-title { font-size: clamp(1.05rem, 2vw, 1.375rem); font-weight: 650; line-height: 1.35; }
-.paper-meta { font-size: .8125rem; color: var(--recommend-muted); }
+.paper-info > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.paper-title {
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
+  font-weight: 650;
+  line-height: 1.3;
+  transition: color .2s ease-in-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-cover img { transition: transform .3s ease-in-out; }
+  .paper-entry:focus-visible { transform: translateY(-3px); }
+  .paper-entry:focus-visible .paper-cover img { transform: scale(1.1); }
+  @media (hover: hover) {
+    .paper-entry:hover { transform: translateY(-3px); }
+    .paper-entry:hover .paper-cover img { transform: scale(1.1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-entry, .paper-title { transition: none; }
+}
+.paper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 0;
+  color: var(--recommend-muted);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.paper-meta span + span {
+  margin-inline-start: .55rem;
+  padding-inline-start: .55rem;
+  border-inline-start: 1px solid var(--recommend-border);
+}
+.paper-meta .iconfont { margin-inline-end: .32em; font-size: 1em; }
 .paper-description {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--recommend-muted);
-  line-height: 1.5;
+  line-height: 1.6;
 }
-.paper-action { color: var(--recommend-accent); font-size: .8125rem; font-weight: 600; }
-.paper-action span { margin-inline-start: .25em; }
-@media (max-width: 600px) {
+.paper-action {
+  display: flex;
+  align-items: baseline;
+  gap: .4em;
+  color: var(--recommend-accent);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
   .paper-entry { min-height: auto; }
   .paper-entry.has-cover, .paper-list li:nth-child(even) .paper-entry.has-cover {
-    grid-template-columns: minmax(0, 1fr) minmax(4rem, 24%);
-    grid-template-areas: "text cover";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "cover" "text";
   }
+  .paper-cover { height: clamp(8rem, 32vw, 13rem); }
   .paper-description { font-size: .875rem; }
 }
 .article-cover {

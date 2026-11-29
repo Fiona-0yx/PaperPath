@@ -189,3 +189,25 @@ a{color:inherit;text-decoration:none}
 
 /* print-ish fallback: the sidebar should keep its own scroll */
 @media(min-width:901px){.notes-panel .notes-list{max-height:none}}
+
+:root.dark{
+  color-scheme:dark;
+  --paper:#1c211c;
+  --paper-deep:#262e26;
+  --card:#262e26;
+  --ink:#e2e8df;
+  --ink-soft:#c6d2c5;
+  --muted:#adb9ae;
+  --line:#434f42;
+  --green:#8eae88;
+  --green-deep:#adcba9;
+  --rust:#a15a3a;
+  --rust-soft:#e2ac8c;
+}
+.dark .paper p{color:var(--ink)}
+.dark .paper .para-wrap.flash{background:#504527;box-shadow:0 0 0 8px #504527}
+.dark .note-card{background:#2e382e;border-color:var(--line)}
+.dark .note-card.resolved,.dark .note-filters button[aria-pressed=true],.dark .close-notes:hover{background:#364436}
+.dark .notes-toggle{background:#364436;color:var(--ink)}
+.dark .notes-toggle .badge{background:var(--green-deep);color:var(--paper)}
+.dark .note-badge.question{background:#486548}

@@ -48,8 +48,8 @@ function buildCurl(dir,from,to){
     const B='calc('+(i+1)+' * '+sw+' - '+gut+')';            /* faces the to-page    */
     const f=el('div','face front'), b=el('div','face back');
     const dress=(e,index,px,side)=>{
-      e.style.backgroundImage='url("'+PAGES[index].url+'")';
-      e.style.backgroundPositionX=px;
+      e.style.setProperty('--leaf-image','url("'+PAGES[index].url+'")');
+      e.style.setProperty('--leaf-position',px);
       mountInk(e,turn.ink[index],side,px,turn.scrolls);
     };
     dress(f,from,dir==='next'?A:B,dir==='next'?'right':'left');

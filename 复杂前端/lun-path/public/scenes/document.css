@@ -81,3 +81,26 @@ details{border-top:1px solid var(--line);padding-top:9px;font-size:.85rem}
 ::highlight(origin){background:#ffe39a}
 .flash{background:#ffe39a}
 @media(max-width:600px){.bar{gap:6px}.bar button{font-size:12px}.actions{flex-wrap:wrap}}
+
+:root.dark{
+  color-scheme:dark;
+  color:#e2e8df;
+  --night-page:#1c211c;
+  --night-card:#262e26;
+  --line:#434f42;
+  --green:#adcba9;
+  --shadow:0 2px 12px #0003,0 0 0 1px #e2e8df12;
+}
+.dark body,.dark .banner:after{background:var(--night-page)}
+.dark .banner,.dark .banner:before{background:#2e382e}
+.dark :is(article,.box,.study-dialog,.quote-menu,textarea,.tokens span){background:var(--night-card);color:inherit;border-color:var(--line)}
+.dark :is(figure,.suggest,.source-link,.save,.prompt,.study-dialog button,.quote-menu button,.switcher button),
+.dark #contents a[aria-current]{background:#2e382e;color:var(--green);border-color:var(--line)}
+.dark :is(.paper h2,.paragraph-action){color:inherit}
+.dark :is(.legend,#contents a,.mode,.hint,label,#status){color:#adb9ae}
+.dark #contents a[aria-current],.dark .study-dialog fieldset{border-color:var(--line)}
+.dark .tokens .source{background:#374a3c}
+.dark .tokens .target{background:#494052}
+.dark .send,.dark .switcher button[aria-pressed=true]{background:#486548;color:#fff}
+.dark .flash{background:#504527}
+.dark ::highlight(origin){background:#695327;color:#fff1c9}

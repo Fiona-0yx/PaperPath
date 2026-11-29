@@ -235,9 +235,14 @@ watch(
 
 <style lang="scss" scoped>
 .paper-banner {
-  border-bottom: 1px solid color-mix(in srgb, var(--font-color) 13%, transparent);
-  background: color-mix(in srgb, var(--card-bg), var(--global-gradient) 20%);
-  color: var(--font-color);
+  border-bottom: 1px solid color-mix(in srgb, var(--font-color, #26342d) 13%, transparent);
+  background: color-mix(in srgb, var(--card-bg, #fff), var(--global-gradient, #fff) 20%);
+  color: var(--font-color, #26342d);
+}
+:global(html.dark .paper-banner) {
+  border-color: var(--lun-dark-line);
+  background: var(--lun-dark-panel);
+  color: var(--lun-dark-text);
 }
 .paper-banner-inner {
   width: min(calc(100% - 40px), 1280px);

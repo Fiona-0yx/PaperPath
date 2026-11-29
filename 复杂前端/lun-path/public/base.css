@@ -75,6 +75,34 @@ button:focus-visible,a:focus-visible{outline:2px solid #7d956b;outline-offset:5p
 .paper-search-form .recommend-refresh{margin-right:0}
 .paper-search-results{overflow-wrap:anywhere}
 .paper-search-results mark{background:#f0dfaa;color:inherit}
+:root.dark {
+  color-scheme: dark;
+  --night-page: #1c211c;
+  --night-card: #262e26;
+  --night-raised: #2e382e;
+  --night-line: #434f42;
+  --night-text: #e2e8df;
+  --night-muted: #adb9ae;
+  --night-accent: #adcba9;
+}
+.dark body, .dark .is-journal #app {
+  background: var(--night-page);
+  color: var(--night-text);
+}
+.dark .is-profile, .dark .is-recommendations {
+  background: linear-gradient(#1c211cf4, #1c211cf4), url('/assets/botanical/bg-wash.jpg') center top / cover fixed;
+}
+.dark .portrait-paper {
+  background: linear-gradient(#262e26f2, #262e26f2), url('/assets/botanical/portrait-paper.png') repeat;
+  box-shadow: 0 2px 4px #0003, 0 16px 44px #0002;
+}
+.dark .skip-link { background: var(--night-card); }
+.dark .portrait-heading a, .dark .portrait-detail-nav a, .dark .learning-history li a { color: var(--night-accent); }
+.dark .learning-history nav button, .dark .learning-history li,
+.dark .recommend-refresh, .dark .paper-search-form input { border-color: var(--night-line); }
+.dark .learning-history nav [aria-pressed="true"] { background: var(--night-raised); color: var(--night-accent); }
+.dark .learning-history li time, .dark .learning-history li small, .dark .recommend-status { color: var(--night-muted); }
+.dark .paper-search-results mark { background: #695327; color: #fff1c9; }
 @media(max-width: 660px) {
   .is-profile .site-header, .is-recommendations .site-header { padding-right: 76px; }
   .site-header nav { gap: clamp(8px, 3vw, 20px); flex-wrap: wrap; }

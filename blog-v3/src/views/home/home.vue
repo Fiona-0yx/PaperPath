@@ -42,6 +42,8 @@ const selected = ref(sessionStorage.getItem("lun-path-selected") || "");
 const journal = ref(journalState());
 const openedPapers = ref(openedPaperCount());
 const paperArea = ref(null);
+const personalCenter = ref(null);
+const personalCenterEntered = ref(false);
 const sceneRoute = ref("home");
 const intro = ref(readIntro());
 const introDraft = ref("");
@@ -49,6 +51,7 @@ const editingIntro = ref(false);
 const introInput = ref(null);
 const introButton = ref(null);
 const introError = ref("");
+let personalCenterObserver;
 
 async function editIntro() {
   introDraft.value = intro.value;
@@ -128,10 +131,19 @@ function showScene() {
 onMounted(() => {
   window.addEventListener("message", receivePaper);
   window.addEventListener("storage", updateJournal);
+  if (typeof IntersectionObserver === "function" && personalCenter.value) {
+    personalCenterObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      personalCenterEntered.value = true;
+      personalCenterObserver.disconnect();
+    });
+    personalCenterObserver.observe(personalCenter.value);
+  }
 });
 onBeforeUnmount(() => {
   window.removeEventListener("message", receivePaper);
   window.removeEventListener("storage", updateJournal);
+  personalCenterObserver?.disconnect();
 });
 onActivated(restoreCards);
 </script>
@@ -143,7 +155,7 @@ onActivated(restoreCards);
       <h2 id="paper-recommendation-title">推荐论文</h2>
     </header>
     <div class="paper-home-grid">
-      <aside class="paper-home-center" aria-labelledby="paper-home-center-title">
+      <aside ref="personalCenter" class="paper-home-center" :class="{ 'paper-home-center-entered': personalCenterEntered }" aria-labelledby="paper-home-center-title">
         <img class="paper-home-center-cover" :src="'./lun-path/assets/botanical/botanic-gardens.png'" alt="" loading="lazy" />
         <div class="paper-home-center-content">
           <div class="paper-home-center-identity">
@@ -203,16 +215,35 @@ onActivated(restoreCards);
   overflow: hidden;
 }
 .paper-home {
+  --recommend-background: #f6f3e8;
   --recommend-paper: #fffcf4;
   --recommend-border: #dedbc9;
   --recommend-ink: #303d31;
   --recommend-muted: #586354;
   --recommend-accent: #3c5840;
+  --recommend-hover: #e9eddf;
+  --recommend-action-text: #fff;
+  --recommend-action-hover: #304a34;
+  --recommend-cover: #e1e5d9;
+  --recommend-center-shadow-hover: 0 6px 18px rgb(53 59 45 / 16%);
   box-sizing: border-box;
   min-height: 20rem;
-  padding: clamp(2rem, 5vw, 4rem) max(clamp(1rem, 4vw, 4rem), calc((100% - 76rem) / 2));
-  background: #f6f3e8;
+  padding: clamp(2rem, 5vw, 4rem) max(clamp(1rem, 4vw, 4rem), calc((100% - 86rem) / 2));
+  background: var(--recommend-background);
   color: var(--recommend-ink);
+}
+:global(html.dark .paper-home) {
+  --recommend-background: var(--lun-dark-page);
+  --recommend-paper: var(--lun-dark-panel);
+  --recommend-border: var(--lun-dark-line);
+  --recommend-ink: var(--lun-dark-text);
+  --recommend-muted: var(--lun-dark-muted);
+  --recommend-accent: var(--lun-dark-accent);
+  --recommend-hover: var(--lun-dark-raised);
+  --recommend-action-text: var(--lun-dark-action-text);
+  --recommend-action-hover: #c2d9be;
+  --recommend-cover: var(--lun-dark-raised);
+  --recommend-center-shadow-hover: 0 6px 18px rgb(0 0 0 / 34%);
 }
 .paper-home-heading {
   padding-bottom: .85rem;
@@ -222,7 +253,7 @@ onActivated(restoreCards);
 .paper-home-heading h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
 .paper-home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(13.75rem, 17rem);
+  grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr);
   grid-template-areas: "list tools";
   align-items: start;
   gap: clamp(.85rem, 2vw, 1.4rem);
@@ -232,6 +263,7 @@ onActivated(restoreCards);
   border-radius: .7rem;
   border: 1px solid var(--recommend-border);
   background: var(--recommend-paper);
+  box-shadow: 0 2px 8px rgb(53 59 45 / 6%);
 }
 .paper-home-center {
   grid-area: tools;
@@ -239,10 +271,22 @@ onActivated(restoreCards);
   top: 1rem;
   overflow: hidden;
 }
+.paper-home-center:focus-within { box-shadow: var(--recommend-center-shadow-hover); }
+@media (hover: hover) {
+  .paper-home-center:hover { box-shadow: var(--recommend-center-shadow-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-home-center { transition: box-shadow .3s ease-in-out; }
+  .paper-home-center-entered { animation: paper-home-center-enter .32s ease-out both; }
+  @keyframes paper-home-center-enter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+}
 .paper-home-center-cover {
   display: block;
   width: 100%;
-  height: clamp(6.5rem, 11vw, 9.5rem);
+  height: clamp(8.5rem, 13vw, 11.75rem);
   object-fit: cover;
   object-position: center 45%;
 }
@@ -258,6 +302,10 @@ onActivated(restoreCards);
   border: 3px solid var(--recommend-paper);
   border-radius: 50%;
   background: var(--recommend-paper);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paper-home-center-identity img { transition: transform 1s ease-in-out; }
+  .paper-home-center-identity img:hover { transform: rotate(360deg); }
 }
 .paper-home-center-identity h3 { margin: 0 0 .15rem; font-size: 1.125rem; }
 .paper-home-center-status { margin: .65rem 0 1rem; color: var(--recommend-muted); font-size: .875rem; }
@@ -289,7 +337,7 @@ onActivated(restoreCards);
   color: var(--recommend-accent);
   cursor: pointer;
 }
-.paper-home-intro button:hover { background: #e9eddf; }
+.paper-home-intro button:hover { background: var(--recommend-hover); }
 .paper-home-intro-actions { display: flex; gap: .5rem; }
 .paper-home-center-stats {
   display: grid;
@@ -317,14 +365,36 @@ onActivated(restoreCards);
   text-align: center;
   text-decoration: none;
 }
-.paper-home-tools a:hover { background: #e9eddf; }
+.paper-home-tools a:not(.paper-home-start):hover { background: var(--recommend-hover); }
 .paper-home-tools .paper-home-start {
   grid-column: 1 / -1;
   background: var(--recommend-accent);
   border-color: var(--recommend-accent);
-  color: #fff;
+  color: var(--recommend-action-text);
 }
-.paper-home-tools .paper-home-start:hover { background: #304a34; }
+.paper-home-tools .paper-home-start:is(:hover, :focus-visible) { background: var(--recommend-action-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-home-tools .paper-home-start {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .paper-home-tools .paper-home-start:is(:hover, :focus-visible) { background: var(--recommend-accent); }
+  .paper-home-tools .paper-home-start::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--recommend-action-hover);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .4s ease-out;
+  }
+  .paper-home-tools .paper-home-start:is(:hover, :focus-visible)::before {
+    transform: scaleX(1);
+    transition-timing-function: cubic-bezier(.45, 1.5, .47, .75);
+  }
+}
 .paper-home-empty h3 { margin: 0 0 .5rem; font-size: 1.125rem; }
 .paper-home-empty p { margin: 0 0 .8rem; color: var(--recommend-muted); line-height: 1.55; }
 .paper-home-empty a { color: var(--recommend-accent); font-weight: 600; text-underline-offset: .2em; }

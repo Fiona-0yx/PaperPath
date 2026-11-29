@@ -202,6 +202,10 @@ button{font:inherit}
 .face{
   position:absolute;top:0;bottom:0;left:0;right:-1.1px;
   backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.face::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:var(--leaf-image);background-position-x:var(--leaf-position);
   background-repeat:no-repeat;background-size:var(--bw,0px) auto;
 }
 .face.back{transform:rotateY(180deg)}
