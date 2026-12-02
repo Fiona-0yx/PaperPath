@@ -1,64 +1,12 @@
 export const paperCatalog = [
   {
-    "id": "neural-network-history",
-    "keywords": [
-      "神经网络",
-      "深度学习",
-      "神经网络发展历程"
-    ],
-    "category": "neural-networks",
-    "title": "神经网络七十年：回顾与展望",
-    "year": 2016,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/jlc-201672183246.pdf",
-    "level": "starter",
-    "handsOn": false,
-    "guide": [
-      "从 M-P 神经元读到深度学习，理清神经网络七十年发展的主线与转折。",
-      "Trace the seventy-year history of neural networks, from the M-P neuron to deep learning."
-    ]
-  },
-  {
-    "id": "gan-image-generation",
-    "keywords": [
-      "生成对抗网络",
-      "GAN",
-      "图像生成"
-    ],
-    "category": "neural-networks",
-    "title": "生成对抗网络及其在图像生成中的应用研究综述",
-    "year": 2021,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/cfj-2021128204713.pdf",
-    "level": "starter",
-    "handsOn": false,
-    "guide": [
-      "理解生成器与判别器的博弈，再看模式崩溃等训练难题如何被缓解。",
-      "Grasp the generator-discriminator game and how training problems like mode collapse are eased."
-    ]
-  },
-  {
-    "id": "gcn-survey",
-    "keywords": [
-      "图卷积",
-      "图神经网络",
-      "GCN"
-    ],
-    "category": "neural-networks",
-    "title": "图卷积神经网络综述",
-    "year": 2020,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/xbb-2020514175943.pdf",
-    "level": "advanced",
-    "handsOn": false,
-    "guide": [
-      "弄清图卷积如何在图结构上做邻居聚合，把卷积从图像推广到图。",
-      "See how graph convolution aggregates neighbours to extend convolution to graph data."
-    ]
-  },
-  {
     "id": "semi-supervised-learning",
     "keywords": [
       "半监督学习",
-      "机器学习",
-      "无监督学习"
+      "标注样本",
+      "未标注数据",
+      "semi-supervised learning",
+      "unlabeled data"
     ],
     "category": "machine-learning",
     "title": "半监督学习方法",
@@ -72,75 +20,193 @@ export const paperCatalog = [
     ]
   },
   {
-    "id": "distributed-constraint-optimization",
+    "id": "drift-semi-supervised",
     "keywords": [
-      "优化",
-      "约束优化",
-      "分布式"
+      "概念漂移",
+      "数据流分类",
+      "半监督",
+      "协同训练",
+      "concept drift",
+      "stream classification"
     ],
     "category": "machine-learning",
-    "title": "分布式约束优化问题研究及其进展",
-    "year": 2015,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/lxl-2015721213945.pdf",
-    "level": "advanced",
-    "handsOn": false,
-    "guide": [
-      "看分布式环境下如何协调多个智能体求解带约束的优化问题。",
-      "See how multiple agents coordinate to solve constrained optimization problems in a distributed setting."
-    ]
-  },
-  {
-    "id": "offline-rl-evaluation",
-    "keywords": [
-      "强化学习",
-      "离线策略评估",
-      "机器学习"
-    ],
-    "category": "machine-learning",
-    "title": "强化学习离线策略评估研究综述",
+    "title": "概念漂移数据流半监督分类综述",
     "year": 2022,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/wsr-202297212656.pdf",
+    "url": "https://www.jos.org.cn/html/2022/4/6476.htm",
     "level": "advanced",
     "handsOn": false,
     "guide": [
-      "理解离线强化学习里如何在无法试错时评估策略好坏。",
-      "Understand how to evaluate policies in offline reinforcement learning without trial and error."
+      "画出数据到达、发现漂移、取得标签和更新模型的时间线。",
+      "Sketch when data arrive, drift is detected, labels are obtained, and classifiers are updated."
     ]
   },
   {
-    "id": "cnn-survey",
+    "id": "curriculum-semi-supervised-detection",
     "keywords": [
-      "卷积神经网络",
-      "CNN",
-      "深度学习"
+      "课程学习",
+      "伪标签",
+      "确认偏差",
+      "半监督目标检测",
+      "curriculum learning",
+      "pseudo-label"
     ],
-    "category": "deep-learning",
-    "title": "卷积神经网络研究综述",
+    "category": "machine-learning",
+    "title": "课程学习指导下的半监督目标检测框架",
+    "year": 2024,
+    "url": "https://www.joca.cn/CN/10.11772/j.issn.1001-9081.2023081062",
+    "level": "advanced",
+    "handsOn": false,
+    "guide": [
+      "对照实验表，区分伪标签评分与调度策略分别解决的问题。",
+      "Use the experiments to distinguish pseudo-label reliability from training scheduling."
+    ]
+  },
+  {
+    "id": "fixmatch",
+    "keywords": [
+      "FixMatch",
+      "伪标签",
+      "一致性正则",
+      "置信度阈值",
+      "pseudo-labeling",
+      "consistency regularization"
+    ],
+    "category": "machine-learning",
+    "title": "FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence",
+    "year": 2020,
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2020/hash/06964dce9addb1c5cb5d6e3d9838f733-Abstract.html",
+    "level": "starter",
+    "handsOn": true,
+    "guide": [
+      "给三张图设置预测置信度，手算它们是否进入未标注损失。",
+      "Give three images confidence scores and work out which enter the unlabeled loss."
+    ]
+  },
+  {
+    "id": "mean-teacher",
+    "keywords": [
+      "Mean Teacher",
+      "指数移动平均",
+      "一致性目标",
+      "半监督学习",
+      "exponential moving average",
+      "consistency targets"
+    ],
+    "category": "machine-learning",
+    "title": "Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results",
     "year": 2017,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/zfy-2017611182348.pdf",
-    "level": "starter",
-    "handsOn": false,
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/68053af2923e00204c3ca7c6a3150cf7-Abstract.html",
+    "level": "advanced",
+    "handsOn": true,
     "guide": [
-      "从卷积、池化到全连接，逐层看清 CNN 的结构与训练方法。",
-      "Walk through convolution, pooling and fully-connected layers to see the structure and training of CNNs."
+      "用两次学生参数更新手算教师的指数移动平均。",
+      "Calculate the teacher's exponential moving average after two student updates."
     ]
   },
   {
-    "id": "autoencoder-survey",
+    "id": "gcn-survey",
     "keywords": [
-      "自编码器",
-      "表示学习",
-      "深度学习"
+      "图卷积",
+      "图神经网络",
+      "谱方法",
+      "空间方法",
+      "graph convolution",
+      "graph neural network"
     ],
-    "category": "deep-learning",
-    "title": "自编码神经网络理论及应用综述",
-    "year": 2019,
-    "url": "http://cjc.ict.ac.cn/online/onlinepaper/yfn-201916192006.pdf",
-    "level": "starter",
+    "category": "neural-networks",
+    "title": "图卷积神经网络综述",
+    "year": 2020,
+    "url": "http://cjc.ict.ac.cn/online/onlinepaper/xbb-2020514175943.pdf",
+    "level": "advanced",
     "handsOn": false,
     "guide": [
-      "理解自编码器如何用重建任务学到紧凑表示，并延伸到去噪与变分版本。",
-      "See how autoencoders learn compact representations via reconstruction, and their denoising and variational variants."
+      "弄清图卷积如何在图结构上做邻居聚合，把卷积从图像推广到图。",
+      "See how graph convolution aggregates neighbours to extend convolution to graph data."
+    ]
+  },
+  {
+    "id": "complex-graph-gnn",
+    "keywords": [
+      "异质图",
+      "动态图",
+      "超图",
+      "复杂图",
+      "heterogeneous graph",
+      "temporal graph",
+      "hypergraph"
+    ],
+    "category": "neural-networks",
+    "title": "图神经网络在复杂图挖掘上的研究进展",
+    "year": 2022,
+    "url": "https://www.jos.org.cn/html/2022/10/6626.htm",
+    "level": "advanced",
+    "handsOn": false,
+    "guide": [
+      "用作者、论文、会议画一张小图，对照三种复杂关系。",
+      "Use a tiny author-paper-venue graph to distinguish three kinds of complex relations."
+    ]
+  },
+  {
+    "id": "graph-classification-survey",
+    "keywords": [
+      "图分类",
+      "图级表示",
+      "图池化",
+      "图核",
+      "graph classification",
+      "graph pooling"
+    ],
+    "category": "neural-networks",
+    "title": "图分类研究综述",
+    "year": 2022,
+    "url": "https://www.jos.org.cn/html/2022/1/6323.htm",
+    "level": "advanced",
+    "handsOn": false,
+    "guide": [
+      "区分节点分类与图分类，再对三节点图手算一种读出。",
+      "Distinguish node classification from graph classification and compute a simple readout."
+    ]
+  },
+  {
+    "id": "kipf-gcn",
+    "keywords": [
+      "Kipf GCN",
+      "GCN",
+      "图卷积",
+      "归一化邻接矩阵",
+      "graph convolution",
+      "node classification"
+    ],
+    "category": "neural-networks",
+    "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1609.02907",
+    "level": "starter",
+    "handsOn": true,
+    "guide": [
+      "在两节点图上加自环，手算一层邻居聚合。",
+      "Add self-loops to a two-node graph and compute one layer of aggregation by hand."
+    ]
+  },
+  {
+    "id": "graph-attention-networks",
+    "keywords": [
+      "GAT",
+      "图注意力",
+      "注意力权重",
+      "多头聚合",
+      "graph attention",
+      "masked attention"
+    ],
+    "category": "neural-networks",
+    "title": "Graph Attention Networks",
+    "year": 2018,
+    "url": "https://arxiv.org/abs/1710.10903",
+    "level": "advanced",
+    "handsOn": true,
+    "guide": [
+      "画两条邻接边，比一比均匀聚合和有权聚合的结果。",
+      "Draw two neighbors and compare uniform aggregation with learned weighted aggregation."
     ]
   },
   {
@@ -148,7 +214,10 @@ export const paperCatalog = [
     "keywords": [
       "知识蒸馏",
       "模型压缩",
-      "深度学习"
+      "教师模型",
+      "学生模型",
+      "knowledge distillation",
+      "model compression"
     ],
     "category": "deep-learning",
     "title": "深度学习中知识蒸馏研究综述",
@@ -159,6 +228,91 @@ export const paperCatalog = [
     "guide": [
       "看如何让一个大模型把知识\"教\"给更小的模型，实现压缩与加速。",
       "See how a large model transfers its knowledge to a smaller one for compression and speed."
+    ]
+  },
+  {
+    "id": "deep-model-compression-survey",
+    "keywords": [
+      "模型压缩",
+      "剪枝",
+      "量化",
+      "知识蒸馏",
+      "model compression",
+      "pruning",
+      "quantization"
+    ],
+    "category": "deep-learning",
+    "title": "深度学习模型压缩与加速综述",
+    "year": 2021,
+    "url": "https://www.jos.org.cn/html/2021/1/6096.htm",
+    "level": "starter",
+    "handsOn": false,
+    "guide": [
+      "用参数量、精度和时延三列比较蒸馏与量化。",
+      "Compare distillation and quantization by parameters, accuracy, and latency."
+    ]
+  },
+  {
+    "id": "visual-distillation-survey",
+    "keywords": [
+      "视觉知识蒸馏",
+      "视觉 Transformer",
+      "输出蒸馏",
+      "特征蒸馏",
+      "vision distillation",
+      "vision transformer"
+    ],
+    "category": "deep-learning",
+    "title": "面向视觉算法的知识蒸馏研究综述",
+    "year": 2026,
+    "url": "https://crad.ict.ac.cn/cn/article/pdf/preview/10.7544/issn1000-1239.202440694.pdf",
+    "level": "advanced",
+    "handsOn": false,
+    "guide": [
+      "画表对照输出、特征和关系三种蒸馏信号。",
+      "Make a table comparing output, feature, and relational distillation signals."
+    ]
+  },
+  {
+    "id": "hinton-distillation",
+    "keywords": [
+      "Hinton distillation",
+      "软标签",
+      "软目标",
+      "温度缩放",
+      "soft targets",
+      "temperature scaling"
+    ],
+    "category": "deep-learning",
+    "title": "Distilling the Knowledge in a Neural Network",
+    "year": 2015,
+    "url": "https://arxiv.org/abs/1503.02531",
+    "level": "starter",
+    "handsOn": true,
+    "guide": [
+      "比较同一样本的硬标签与软目标，说出后者多给了什么信息。",
+      "Compare a hard label with a soft target and identify the extra information."
+    ]
+  },
+  {
+    "id": "fitnets",
+    "keywords": [
+      "FitNets",
+      "特征蒸馏",
+      "中间特征",
+      "教师提示层",
+      "feature distillation",
+      "intermediate representations"
+    ],
+    "category": "deep-learning",
+    "title": "FitNets: Hints for Thin Deep Nets",
+    "year": 2015,
+    "url": "https://arxiv.org/abs/1412.6550",
+    "level": "advanced",
+    "handsOn": true,
+    "guide": [
+      "画出教师提示层、学生指导层和适配器之间的训练路径。",
+      "Trace the training path from the student's guided layer through the adapter to the teacher hint."
     ]
   },
   {
@@ -270,123 +424,6 @@ export const paperCatalog = [
     "guide": [
       "理解如何从一堆文档中自动发现隐藏的主题分布。",
       "Understand how latent topic distributions are discovered from a corpus of documents."
-    ]
-  },
-  {
-    "id": "dropout",
-    "keywords": [
-      "dropout",
-      "随机失活",
-      "overfitting",
-      "过拟合"
-    ],
-    "category": "neural-networks",
-    "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
-    "year": 2014,
-    "url": "https://arxiv.org/abs/1207.0580",
-    "level": "advanced",
-    "handsOn": true,
-    "guide": [
-      "找到「随机丢弃单元」的示意图，理解为什么每次训练随机丢一部分单元能防止共适应、缓解过拟合。",
-      "Find the dropout diagram and see why dropping units at random during training prevents co-adaptation and reduces overfitting."
-    ]
-  },
-  {
-    "id": "lstm",
-    "keywords": [
-      "lstm",
-      "长短期记忆",
-      "long short-term memory",
-      "rnn",
-      "循环神经网络"
-    ],
-    "category": "neural-networks",
-    "title": "Long Short-Term Memory",
-    "year": 1997,
-    "url": "https://direct.mit.edu/neco/article-abstract/9/8/1735/6109/Long-Short-Term-Memory",
-    "level": "advanced",
-    "handsOn": true,
-    "guide": [
-      "找到记忆单元和输入/遗忘/输出三个门的图示，追踪一个序列输入如何决定记住或遗忘。",
-      "Locate the memory cell and its three gates. Trace a short sequence to see how the cell decides what to keep or forget."
-    ]
-  },
-  {
-    "id": "random-forest",
-    "keywords": [
-      "random forest",
-      "随机森林",
-      "bagging",
-      "ensemble",
-      "集成学习"
-    ],
-    "category": "machine-learning",
-    "title": "Random Forests",
-    "year": 2001,
-    "url": "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf",
-    "level": "starter",
-    "handsOn": false,
-    "guide": [
-      "理解随机森林如何结合多棵决策树、以及随机选特征的动机，画一棵树看它如何投票。",
-      "See how random forests combine many trees and why features are sampled. Sketch one tree and how the forest votes."
-    ]
-  },
-  {
-    "id": "adam",
-    "keywords": [
-      "adam",
-      "优化器",
-      "stochastic optimization",
-      "随机优化",
-      "梯度下降"
-    ],
-    "category": "machine-learning",
-    "title": "Adam: A Method for Stochastic Optimization",
-    "year": 2014,
-    "url": "https://arxiv.org/abs/1412.6980",
-    "level": "starter",
-    "handsOn": true,
-    "guide": [
-      "找到一阶/二阶矩估计的定义，理解自适应学习率如何替代手动调参，用一组梯度手算一步更新。",
-      "Find the first- and second-moment estimates, and see how the adaptive step replaces manual tuning. Compute one update by hand."
-    ]
-  },
-  {
-    "id": "alexnet",
-    "keywords": [
-      "alexnet",
-      "imagenet",
-      "卷积神经网络",
-      "convolutional neural network"
-    ],
-    "category": "deep-learning",
-    "title": "ImageNet Classification with Deep Convolutional Neural Networks",
-    "year": 2012,
-    "url": "https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html",
-    "level": "starter",
-    "handsOn": false,
-    "guide": [
-      "在摘要里找 top-1/top-5 错误率，理解更深卷积网络加 ReLU 与 Dropout 如何让 ImageNet 大幅进步。",
-      "Find the top-1 and top-5 error rates, and see how deeper convolutions with ReLU and dropout advanced ImageNet."
-    ]
-  },
-  {
-    "id": "resnet",
-    "keywords": [
-      "resnet",
-      "残差连接",
-      "残差网络",
-      "residual network"
-    ],
-    "category": "deep-learning",
-    "title": "Deep Residual Learning for Image Recognition",
-    "year": 2015,
-    "url": "https://arxiv.org/abs/1512.03385",
-    "level": "advanced",
-    "handsOn": true,
-    "guide": [
-      "找到残差块示意图，沿两条路径追踪输入 x，令残差分支为零算出相加处的输出，理解跳连为何缓解退化。",
-      "Trace both paths of a residual block, set the residual to zero, and compute the output to see why skip connections ease training."
     ]
   },
   {

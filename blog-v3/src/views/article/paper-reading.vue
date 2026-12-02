@@ -573,6 +573,7 @@ onBeforeUnmount(()=>{
         </p>
         <p class="reader-muted">站内为原文文字版。图表、公式和附录材料请查看出版方原版。</p>
       </template>
+      <p v-else-if="p.materialKind==='reading-note'" class="reader-muted">站内导读 · 按章节整理的阅读要点。可从上方链接打开论文原文。</p>
       <p class="reader-muted">选中文字，或点击段落旁的「标注」。</p>
     </header>
     <section v-for="s in p.sections" :key="s.id" :data-read-section="s.id">
@@ -667,7 +668,7 @@ onBeforeUnmount(()=>{
       <p v-else class="reader-muted">还没有可见时长数据，读一会儿再回来看看。</p>
     </template>
     <template v-else>
-        <p v-if="!quote" class="reader-muted">选中想问的原文，或点击段落旁的「标注」。</p>
+        <p v-if="!quote" class="reader-muted">选中想问的段落，或点击段落旁的「标注」。</p>
       <div v-if="quote" class="question-block">
         <p class="reader-muted">当前选段</p>
         <blockquote>{{quote.text}}</blockquote>
@@ -685,14 +686,14 @@ onBeforeUnmount(()=>{
       </div>
       <p role="status" v-if="pending || error">{{pending?'正在准备回答…':error}}</p>
       <article v-for="c in [...chats].reverse()" :key="c.id" class="chat-answer">
-        <small>{{c.mode==='retrieval'?'原文检索':'AI 回答'}}</small>
+        <small>{{c.mode==='retrieval'?(p.materialKind==='reading-note'?'导读检索':'原文检索'):'AI 回答'}}</small>
         <b>{{c.question}}</b>
         <p v-if="c.basis" class="reader-muted">{{c.basis}}</p>
         <p>{{c.answer}}</p>
-        <blockquote v-if="c.citation"><small>原文依据</small>{{c.citation}}</blockquote>
+        <blockquote v-if="c.citation"><small>{{p.materialKind==='reading-note'?'导读依据':'原文依据'}}</small>{{c.citation}}</blockquote>
         <p v-if="c.supplement">模型补充 · {{c.supplement}}</p>
         <div class="question-actions">
-          <button v-if="c.citationPoint" @click="jump(c.citationPoint)">定位原文</button>
+          <button v-if="c.citationPoint" @click="jump(c.citationPoint)">定位段落</button>
           <button @click="saveChat(c)">存入笔记</button>
           <button @click="saveChat(c,true)">标记已解决</button>
         </div>

@@ -4,6 +4,7 @@ import {loadQuestions, answerText, provenance, evidenceDetails} from './portrait
 
 // Only exact, explicit statements are recognised in this fixed-question demo.
 const explicit = [
+  ['想入门图神经网络','direction',1],['I want to get into graph neural networks','direction',1],
   ['想入门神经网络','direction',1],['I want to get into neural networks','direction',1],
   ['不知道从哪篇开始','difficulty',3],['I am not sure which paper to start with','difficulty',3],
   ['为了完成课程作业','purpose',0],['我还没用过 Python','python',0]

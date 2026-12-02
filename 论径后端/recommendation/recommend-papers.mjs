@@ -1,12 +1,11 @@
-import { groveCategories } from '../../复杂前端/lun-path/shared/grove-categories.js';
+import { categoryTerms, groveCategories } from '../../复杂前端/lun-path/shared/grove-categories.js';
 import { paperCatalog } from './paper-catalog.mjs';
 import { canCode, outcomeChoice, paperGuide } from './paper-guide.mjs';
-import { interestText, interestTopics } from './journal-intro-rules.mjs';
+import { interestText, interestTopics } from '../../复杂前端/lun-path/shared/interest-topics.js';
 
 function namedPapers(fields) {
   const topics = interestTopics(interestText({direction: fields.direction.answer, intro: fields.intro.answer}, true));
-  const categoryNames = new Set(['机器学习', 'machine learning foundations',
-    ...groveCategories.flatMap(category => Object.values(category.title).map(label => label.toLowerCase()))]);
+  const categoryNames = new Set(groveCategories.flatMap(categoryTerms));
   return new Map(paperCatalog.flatMap(paper => {
     const match = topics.find(topic => !categoryNames.has(topic) &&
       [paper.title, ...paper.keywords].some(term => term.toLowerCase() === topic));

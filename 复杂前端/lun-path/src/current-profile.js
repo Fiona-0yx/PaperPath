@@ -1,5 +1,6 @@
 import { papers } from '../shared/papers.js';
-import { groveCategories } from '../shared/grove-categories.js';
+import { categoryTerms, groveCategories } from '../shared/grove-categories.js';
+import { interestText, interestTopics, selectInterests } from '../shared/interest-topics.js';
 import { historyEvents } from './learning-history.js';
 import { portraitFields } from './portrait-page.js';
 import { api, readLocal } from './reader-api.js';
@@ -8,8 +9,9 @@ const day = 86400000;
 const byPaper = new Map(papers.map(paper => [paper.id, paper]));
 const labels = new Map(groveCategories.map(category => [category.id, category.title]));
 const normalize = text => String(text || '').normalize('NFKC').toLowerCase().trim();
+const topicNames = new Set(groveCategories.flatMap(categoryTerms));
 const catalogText = new Map(papers.map(paper => [paper.id, normalize(
-  [paper.title, paper.zhTitle, paper.abstract, ...paper.sections.map(section => section.heading)].join(' '),
+  [paper.title, paper.zhTitle, paper.abstract, ...(paper.keywords ?? []), ...paper.sections.map(section => section.heading)].join(' '),
 )]));
 
 function mentions(text, concept) {
@@ -74,13 +76,10 @@ function readingEvidence(events, now) {
 export function rankCurrentPapers(fields, answers, events, locale = 'zh', now = Date.now()) {
   const L = (zh, en) => locale === 'en' ? en : zh;
   const { reading, concepts, focus, latestReview } = readingEvidence(events, now);
-  const direction = fields.find(field => field.id === 'direction')?.value;
-  const directionLabels = String(direction || '').split(/[、，,；;\n]/).map(normalize);
-  const selectedDirections = !answers.direction?.edited && answers.direction?.text === undefined
-    ? answers.direction?.values || [] : [];
-  const interests = new Set(groveCategories.filter(({ title }, index) =>
-    selectedDirections.includes(index) || Object.values(title).some(label => directionLabels.includes(normalize(label))),
-  ).map(category => category.id));
+  const { written, categories } = selectInterests(answers);
+  const interests = new Set(categories.map(category => category.id));
+  const priority = written[0]?.id;
+  const named = interestTopics(interestText(answers, true)).filter(term => !topicNames.has(term));
   const gaps = [...concepts.values()].filter(item => item.status === 'gap');
   const uncertain = [...concepts.values()].filter(item => item.status === 'unsure');
   const statedGoal = fields.find(field => field.id === 'outcome')?.value;
@@ -94,6 +93,7 @@ export function rankCurrentPapers(fields, answers, events, locale = 'zh', now = 
 
   const ranked = papers.map(paper => {
     const text = catalogText.get(paper.id);
+    const method = named.find(term => (paper.keywords ?? []).some(keyword => normalize(keyword) === term));
     const gap = gaps.find(item => mentions(text, normalize(item.name)));
     const unsure = uncertain.find(item => mentions(text, normalize(item.name)));
     const interest = interests.has(paper.categoryId);
@@ -101,16 +101,19 @@ export function rankCurrentPapers(fields, answers, events, locale = 'zh', now = 
     const difficulty = Math.abs((Number(paper.difficulty) || 1) - targetLevel);
     const previous = reading.get(paper.id);
     const continuing = paper.id === resume;
-    const score = (interest ? 5 : 0) + Math.min(8, recent) + (gap ? 7 : unsure ? 2 : 0) +
+    const score = (interest ? 5 : 0) + (method ? 6 : 0) + Math.min(8, recent) + (gap ? 7 : unsure ? 2 : 0) +
       (4 - difficulty) * .75 + (previous?.complete ? -18 : previous ? -2 : 0);
     const reason = continuing ? L('继续阅读：接着上次的进度读。', 'Continue from where you left off.') :
+      method ? L(`这篇涉及你提到的「${method}」。`, `This paper covers “${method},” a topic you mentioned.`) :
+      paper.categoryId === priority ? L(`对应你当前想学的「${labels.get(priority).zh}」。`, `Matches your current interest in ${labels.get(priority).en}.`) :
       gap ? L(`读前测试显示「${gap.name}」还需巩固，这篇涉及该概念。`, `Your test identified “${gap.name}” as a gap covered by this paper.`) :
       unsure ? L(`可以用这篇进一步确认对「${unsure.name}」的理解。`, `Use this paper to check your understanding of “${unsure.name}.”`) :
       recent >= 1 ? L('与你最近阅读的主题相关。', 'Related to your recent reading.') :
       interest ? L('符合你在初始画像中选择的方向。', 'Matches a direction from your starting portrait.') :
       L('按你的学习目标和阅读难度推荐。', 'Selected for your reading goal and difficulty.');
     return { paper, score, reason, continuing };
-  }).sort((a, b) => Number(b.continuing) - Number(a.continuing) || b.score - a.score || a.paper.id.localeCompare(b.paper.id));
+  }).sort((a, b) => Number(b.continuing) - Number(a.continuing) ||
+    Number(b.paper.categoryId === priority) - Number(a.paper.categoryId === priority) || b.score - a.score || a.paper.id.localeCompare(b.paper.id));
   const rows = [...focus].sort((a, b) => b[1] - a[1]).slice(0, 3);
   const topFocus = rows.map(([id]) => labels.get(id)[locale]);
   const conceptList = status => [...concepts.values()].filter(item => item.status === status)

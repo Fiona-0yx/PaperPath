@@ -12,22 +12,24 @@ const cookie = "lj_reader=" + randomUUID();
 process.env.QUESTIONNAIRE_MODEL_PROVIDER = 'none';
 process.env.LUNJING_PAPER_SEARCH = 'off';
 const { paperCatalog } = await import('../../../论径后端/recommendation/paper-catalog.mjs');
-const { paperStudyInput, selectedPaper } = await import('../server/selected-papers.mjs');
+const { paperStudyInput, preparedMaterial, selectedPaper } = await import('../server/selected-papers.mjs');
 const { applyRerank } = await import('../../../论径后端/recommendation/paper-rank.mjs');
-const studyPaper = selectedPaper('autoencoder-survey');
+const { rankCurrentPapers } = await import('../src/current-profile.js');
+const { groveCategories } = await import('../shared/grove-categories.js');
+const studyPaper = selectedPaper('hinton-distillation');
 
 function usePretestFixture(t) {
   const rows = [
-    ['编码器', '编码器将什么映射为内部表示？', '输入', '模型名称', '样本标签', 'A'],
-    ['解码器', '解码器从内部表示生成什么？', '训练编号', '重建输出', '数据集名称', 'B'],
-    ['潜在表示', '输入压缩后的向量称为什么？', '潜在表示', '任务标签', '批大小', 'A'],
-    ['重建误差', '原图和重建图之间的差异属于哪类误差？', '重建误差', '标签噪声', '采样频率', 'A'],
-    ['未标注数据', '没有附加类别标签的样本叫什么？', '未标注数据', '标签字典', '类别概率', 'A'],
+    ['软目标', '哪一项可以用作分类蒸馏的软目标？', '教师预测的类别概率', '数据集名称', '训练步数', 'A'],
+    ['温度缩放', '提高 softmax 温度通常会怎样改变分布？', '总概率变大', '各类别概率更均匀', '类别数量变多', 'B'],
+    ['硬标签', '独热编码中哪一项对应真实类别？', '值为 1 的位置', '值为 0 的所有位置', '任意一个位置', 'A'],
+    ['学生模型', '蒸馏完成后可以单独运行哪个模型？', '学生模型', '训练样本集合', '损失函数', 'A'],
+    ['模型集成', '将多个模型的预测组合起来属于什么方法？', '模型集成', '标签编码', '梯度截断', 'A'],
   ];
   const items = rows.map(([concept, stem, A, B, C, answer], index) => ({
-    concept: {concept, steps:[1], focus:[], why_needed:'理解论文中的自编码过程',
-      evidence:'编码器、解码器和重建目标', priority:4, standalone:true},
-    question: {id:'q' + (index + 1), stem, options:{A,B,C}, answer, explanation:'根据自编码器的基本概念判断。'},
+    concept: {concept, steps:[1], focus:[], why_needed:'理解教师与学生之间的知识传递',
+      evidence:'教师类别分布', priority:4, standalone:true},
+    question: {id:'q' + (index + 1), stem, options:{A,B,C}, answer, explanation:'根据分类蒸馏的基本概念判断。'},
   }));
   const payload = {choices:[{message:{content:JSON.stringify({items})}}]};
   // The standard Python URL handler reads this fixture without opening a socket.
@@ -100,45 +102,70 @@ test('the curated catalogue has a local reading brief for each of its 25 papers'
     assert.equal(input.key_concepts.length, 5);
     const counts = languages[item.category] ??= {'中文':0, '英文':0};
     counts[input.language]++;
+    if (paper.keywords) {
+      assert.deepEqual(paper.keywords, item.keywords);
+      assert.deepEqual(preparedMaterial(item.id).keywords, item.keywords);
+      assert.equal(preparedMaterial(item.id).source, item.url);
+      assert.match(paper.original, /^https?:\/\//);
+      if (paper.materialKind === 'reading-note') {
+        assert.deepEqual(input.section_titles.slice(1), paper.sections.map(section => section.heading));
+      }
+    }
   }
   assert.equal(Object.keys(languages).length, 5);
   for (const counts of Object.values(languages)) assert.deepEqual(counts, {'中文':3, '英文':2});
 });
 
-test('the written deep-learning priority survives fallback ranking and model reranking', async () => {
+test('the written distillation priority survives home ranking, rule fallback and model reranking', async () => {
   const intro = {source:'self', text:'想入门神经网络。我现在正在学深度学习。'};
   const owner = 'lj_reader=' + randomUUID();
   for (const direction of [
     {source:'intro', values:[1], quote:'想入门神经网络'},
-    {source:'self', edited:true, text:'我想学深度学习'},
-    {source:'self', values:[1], other:'我想学深度学习'},
+    {source:'self', edited:true, text:'我想学知识蒸馏'},
+    {source:'self', values:[1], other:'我想学知识蒸馏'},
   ]) {
     const saved = await call('recommendations', 'POST', {answers:{intro, direction}}, owner);
     assert.equal(saved.status, 201);
     const {analysis, readingPlan, localPapers} = saved.data.report;
     const primary = readingPlan.primaryRecommendation;
     assert.equal(readingPlan.directions[0].category, 'deep-learning');
-    assert.match(primary.reason, /深度学习/);
+    assert.match(primary.reason, /知识蒸馏/);
     assert.equal(localPapers.find(p => p.id === primary.paperId).reason, primary.reason);
-    assert.equal(applyRerank(analysis, readingPlan, {order:['dropout']}, 'zh'), null);
-    assert.equal(applyRerank(analysis, readingPlan, {order:['resnet']}, 'zh').primaryRecommendation.paperId, 'resnet');
+    assert.equal(applyRerank(analysis, readingPlan, {order:['graph-attention-networks']}, 'zh'), null);
+    assert.equal(applyRerank(analysis, readingPlan, {order:['fitnets']}, 'zh').primaryRecommendation.paperId, 'fitnets');
+    assert.equal(rankCurrentPapers([], {intro, direction}, []).recommendations[0].categoryId, 'deep-learning');
   }
   const negated = await call('recommendations', 'POST', {
-    answers:{intro, direction:{source:'self', text:'我不想学深度学习'}},
+    answers:{intro, direction:{source:'self', text:'我不想学知识蒸馏'}},
   }, owner);
   assert.equal(negated.data.report.readingPlan.primaryRecommendation, null);
+});
+
+test('both ranking surfaces use the three focused topics and the new paper IDs', async () => {
+  const labels = ['半监督学习', '图神经网络', '知识蒸馏'];
+  assert.deepEqual(groveCategories.slice(0, 3).map(category => category.title.zh), labels);
+  for (const [index, label] of labels.entries()) {
+    const direction = {source:'self', text:'我想学' + label};
+    const result = await call('recommendations', 'POST', {answers:{direction}}, 'lj_reader=' + randomUUID());
+    assert.equal(result.status, 201);
+    const { readingPlan, localPapers } = result.data.report;
+    assert.equal(readingPlan.directions[0].title, label);
+    assert.equal(localPapers.length, 5);
+    assert.equal(rankCurrentPapers([], {direction}, []).recommendations[0].categoryId, groveCategories[index].id);
+  }
+  for (const id of ['random-forest','dropout','autoencoder-survey']) assert.ok(!paperCatalog.some(p => p.id === id));
 });
 
 test('a reading plan uses the saved portrait and the prepared outline', async () => {
   const owner = 'lj_reader=' + randomUUID();
   const saved = await call('recommendations', 'POST', {
-    answers:{direction:{source:'self', text:'我想学深度学习'}, outcome:{source:'self', values:[1]}},
+    answers:{direction:{source:'self', text:'我想学知识蒸馏'}, outcome:{source:'self', values:[1]}},
   }, owner);
   assert.equal(saved.status, 201);
-  const response = await call('plans', 'POST', {paperId:'cnn-survey', input:{}}, owner);
+  const response = await call('plans', 'POST', {paperId:studyPaper.id, input:{}}, owner);
   assert.equal(response.status, 201);
   assert.equal(response.data.plan.depth, '能讲清楚');
-  assert.ok(response.data.plan.route.some(step => step.section.includes('CNN 的改进算法')));
+  assert.ok(response.data.plan.route.some(step => step.section.includes('Soft targets and temperature')));
 });
 
 test('Crossref is used for manual search while recommendations stay in the selected catalogue', async t => {
@@ -212,7 +239,7 @@ test('Codex unavailability and cancellation leave the reading plan usable', asyn
   });
   assert.equal((await call('session')).data.pretestTimeoutSeconds, 60);
   const plan = await call('plans', 'POST', {
-    paperId: 'neural-network-history',
+    paperId: 'kipf-gcn',
     input: {profile: {default_depth: '能讲清楚'}},
   });
   assert.equal(plan.status, 201);
@@ -386,4 +413,5 @@ test("deduplicated visible time per subject and paper, with resolvable citations
   assert.equal(r.status, 200);
   assert.equal(r.data.citations[0].range.start.paragraphId, event.paragraphId);
   assert.ok(r.data.explanation.includes(text));
+  assert.match(r.data.explanation, /^导读摘录/);
 });

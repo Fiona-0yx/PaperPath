@@ -21,7 +21,7 @@ try{
   await b.shot('journal-cover');
   await next('intro');
   await click('button[data-example="0"]');
-  assert.equal((await state()).answers.intro.text,'想入门神经网络');
+  assert.equal((await state()).answers.intro.text,'想入门图神经网络');
   await click('form[data-q=intro] button[type=submit]');await at('education');
   await b.shot('journal-questions');
   assert.equal((await state()).answers.direction.source,'intro');

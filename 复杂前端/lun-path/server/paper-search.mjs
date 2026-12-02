@@ -14,6 +14,11 @@ const chineseTopics = new Map([
   ['计算机视觉', 'computer-vision'],
   ['自然语言处理', 'natural-language'],
 ]);
+const focusedQueries = new Map([
+  ['半监督学习', ['machine-learning', 'semi-supervised learning']],
+  ['图神经网络', ['neural-networks', 'graph neural networks']],
+  ['知识蒸馏', ['deep-learning', 'knowledge distillation']],
+]);
 
 const provider = 'Crossref';
 const openResult = {
@@ -74,7 +79,7 @@ async function fetchPapers(query, categoryId) {
 async function catalogueLookup(query, categoryId) {
   if (process.env.LUNJING_PAPER_SEARCH === 'off')
     return { papers: [], reason: 'disabled' };
-  const key = categoryId || 'query:' + query.toLowerCase();
+  const key = (categoryId || 'query') + ':' + query.toLowerCase();
   const saved = cache.get(key);
   if (saved?.expires > Date.now()) return saved;
   if (active?.key === key) return active.result;
@@ -115,8 +120,8 @@ export async function searchPapers(categoryId, existingTitles = []) {
 }
 
 export async function searchByKeyword(query) {
-  const categoryId = chineseTopics.get(query);
-  const { papers, reason } = await catalogueLookup(topics.get(categoryId) || query, categoryId);
+  const [categoryId, translated] = focusedQueries.get(query) || [chineseTopics.get(query)];
+  const { papers, reason } = await catalogueLookup(translated || topics.get(categoryId) || query, categoryId);
   const normalized = query.toLowerCase().replace(/^https?:\/\/doi\.org\//, '');
   if ([openPaper.doi, openPaper.title.toLowerCase()].includes(normalized) &&
       !papers.some(paper => paper.doi === openPaper.doi)) {

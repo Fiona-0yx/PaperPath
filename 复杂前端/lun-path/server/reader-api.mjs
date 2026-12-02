@@ -550,6 +550,7 @@ export async function readerRoute(req, res, url, read, json) {
     const b = await payload(),
       paper = paperFor(b.paperId, b.contentVersion);
     const question = b.question || b.text;
+    const source = paper.materialKind === 'reading-note' ? '导读' : '原文';
     if (typeof question !== "string" || !question.trim())
       fail(422, "EMPTY_QUESTION", "请输入问题");
     let profile;
@@ -578,7 +579,7 @@ export async function readerRoute(req, res, url, read, json) {
       }
     if (!best)
       return json(res, {
-        explanation: "本文中没有找到可核对的依据。",
+        explanation: `这份${source}中没有找到可核对的依据。`,
         citations: [],
         mode: "retrieval",
       });
@@ -606,7 +607,7 @@ export async function readerRoute(req, res, url, read, json) {
               section:section.heading, context:section.paragraphs.slice(Math.max(0,section.paragraphs.indexOf(best.text)-1),section.paragraphs.indexOf(best.text)+2),
               abstract:paper.abstract, history:b.history.slice(-3), readingBehavior}),
           }, codexEnabled() ? res : undefined)
-        : "原文摘录 · " + best.text;
+        : `${source}摘录 · ` + best.text;
     return json(res, {
       ...(detailed ? answer : {explanation:answer}),
       mode,

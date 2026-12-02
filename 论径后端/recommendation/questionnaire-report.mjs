@@ -1,22 +1,23 @@
 import { readFileSync } from 'node:fs';
-import { interestText, interestTopics, introInferences } from './journal-intro-rules.mjs';
+import { introInferences } from './journal-intro-rules.mjs';
 import { groveCategories } from '../../复杂前端/lun-path/shared/grove-categories.js';
+import { selectInterests } from '../../复杂前端/lun-path/shared/interest-topics.js';
 import { mapReadingProfile } from '../../复杂前端/lun-path/src/profile-input.js';
 
 const questions = JSON.parse(readFileSync(new URL('../../复杂前端/lun-path/shared/journal-questions.json', import.meta.url), 'utf8'));
 const byId = new Map(questions.map(question => [question.id, question]));
 const readingTopics = {
   'machine-learning': [
-    ['训练集、验证集与过拟合', 'Training sets, validation sets, and overfitting'],
-    ['训练误差和验证误差的变化如何帮助判断过拟合？', 'How do changes in training and validation error help identify overfitting?']
+    ['伪标签与一致性训练', 'Pseudo-labels and consistency training'],
+    ['作者怎样利用未标注数据，并控制错误监督信号？', 'How does the method use unlabeled data while limiting incorrect training signals?']
   ],
   'neural-networks': [
-    ['损失函数与梯度下降', 'Loss functions and gradient descent'],
-    ['作者怎样把预测误差转成一次参数更新？', 'How do the authors turn prediction error into a parameter update?']
+    ['节点表示与邻居聚合', 'Node representations and neighbor aggregation'],
+    ['一层传播会把哪些邻居的信息放进中心节点的表示？', 'Which neighbors contribute to a node representation in one propagation layer?']
   ],
   'deep-learning': [
-    ['深层模型的表征与训练', 'Representations and training in deep models'],
-    ['论文中的网络怎样提取表征，或解决了深层模型训练中的什么问题？', 'How does the model learn representations, or what difficulty in training deep models does it address?']
+    ['教师、学生与知识传递', 'Teachers, students, and knowledge transfer'],
+    ['论文中的学生模型跟随教师的哪一种信号，如何评估传递效果？', 'Which teacher signal does the student follow, and how is transfer evaluated?']
   ],
   'computer-vision': [
     ['图像分类与数据增强', 'Image classification and data augmentation'],
@@ -29,8 +30,8 @@ const readingTopics = {
 };
 const reproductionTopics = {
   'machine-learning': [
-    ['逻辑回归的基线复现', 'Reproducing a logistic regression baseline'],
-    ['固定数据划分与评价指标后，能否复现论文中的逻辑回归基线？', 'Can you reproduce the logistic regression baseline using the same data split and evaluation metric?']
+    ['未标注数据训练复现', 'Reproducing training with unlabeled data'],
+    ['固定标注样本后，加入论文中的未标注损失会怎样改变训练结果？', 'With the labeled examples held fixed, how does adding the unlabeled loss affect training?']
   ],
   'computer-vision': [
     ['图像分类的数据增强消融', 'Data augmentation ablation in image classification'],
@@ -226,23 +227,14 @@ function paperDirections(fields, locale) {
   const L = (zh, en) => english ? en : zh;
   const { direction, intro, outcome } = Object.fromEntries(fields.map(field => [field.id, field]));
   const answer = direction.answer;
-  const categoryAnswers = byId.get('direction').options;
-  const topics = interestTopics(interestText({direction: answer, intro: intro.answer}));
-  const written = topics.flatMap(topic => groveCategories.filter(category => {
-    const labels = categoryAnswers.find(option => option[0] === category.title.zh) || [];
-    return (topic === '机器学习' && category.id === 'machine-learning') ||
-      [...labels, ...Object.values(category.title)].some(label => label.toLowerCase() === topic);
-  }));
-  const checked = groveCategories.filter(category => answer?.values?.some(index =>
-    categoryAnswers[index][0] === category.title.zh));
-  const selected = [...new Set([...written, ...(written.length && answer?.source === 'intro' ? [] : checked)])];
+  const { written, categories: selected } = selectInterests({direction:answer, intro:intro.answer});
   if (!selected.length) {
     return [{
       topic: L('确认一个优先选文方向', 'Choose a topic to read about first'),
       reason: L('问卷尚未提供可对应到主题分类的明确选项。', 'The questionnaire has no clear match for a reading category yet.'),
       readingQuestion: L(
-        '这次最想先读机器学习基础、神经网络、深度学习、计算机视觉或自然语言处理中哪个方向？也可以写下具体问题。',
-        'Would you like to start with machine learning foundations, neural networks, deep learning, computer vision, or natural language processing? You can also share a specific question.'
+        '这次想先读半监督学习、图神经网络、知识蒸馏、计算机视觉或自然语言处理中哪个方向？也可以写下具体方法。',
+        'Would you like to start with semi-supervised learning, graph neural networks, knowledge distillation, computer vision, or natural language processing? You can also name a specific method.'
       ),
       evidenceIds: ['direction']
     }];

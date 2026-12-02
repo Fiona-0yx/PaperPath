@@ -7,7 +7,7 @@
     "title": ["最近有什么想弄明白的东西，或者想读的方向？", "What would you like to understand or read about?"],
     "hint": ["一句话就行。", "One sentence is enough."],
     "options": [
-      ["想入门神经网络", "I want to get into neural networks"],
+      ["想入门图神经网络", "I want to get into graph neural networks"],
       ["导师让我读论文", "My supervisor asked me to read papers"],
       ["不知道从哪篇开始", "I am not sure which paper to start with"]
     ]
@@ -66,9 +66,9 @@
     "title": ["哪些方向让你感兴趣？", "Which topics interest you?"],
     "hint": ["可以选多个，对应藤蔓上的五个方向。", "Choose any of the five topics on the vine."],
     "options": [
-      ["机器学习基础", "Machine learning foundations"],
-      ["神经网络", "Neural networks"],
-      ["深度学习", "Deep learning"],
+      ["半监督学习", "Semi-supervised learning"],
+      ["图神经网络", "Graph neural networks"],
+      ["知识蒸馏", "Knowledge distillation"],
       ["计算机视觉", "Computer vision"],
       ["自然语言处理", "Natural language processing"]
     ]

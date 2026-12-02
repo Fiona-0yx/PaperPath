@@ -134,7 +134,8 @@ export async function enrichQuestionnaire(report, { fetchImpl = globalThis.fetch
     Boolean(interest?.text || interest?.other || intro?.text);
   const schema = outputSchema(ids, interpretInterest);
   const instructions = interpretInterest ? SYSTEM_PROMPT +
-    '\ninterestCategories 只把兴趣方向的原话映射到对应的分类 ID。该项留空时可参考首句明确想学的主题。方向修正优先于旧首句。遇到否定、含糊、与分类无关或仅有作业目标时返回空数组。' : SYSTEM_PROMPT;
+    '\ninterestCategories 只把兴趣方向的原话映射到对应的分类 ID。该项留空时可参考首句明确想学的主题。方向修正优先于旧首句。遇到否定、含糊、与分类无关或仅有作业目标时返回空数组。\n分类：' +
+    groveCategories.map(category => `${category.id}=${category.title.zh}`).join('，') : SYSTEM_PROMPT;
   const codex = provider === 'codex';
   const delay = Number(env.QUESTIONNAIRE_MODEL_TIMEOUT_MS);
   const timeoutMs = Number.isInteger(delay) && delay > 0 ? Math.min(delay, codex ? 120000 : 15000) : (codex ? 90000 : 5000);
