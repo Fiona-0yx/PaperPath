@@ -20,7 +20,7 @@
 手动方式：
 
 1. 安装依赖：在 `blog-v3` 执行 `npm install`（Node ≥ 22.13）；在 `论径后端` 执行 `pip install -r requirements.txt`。
-2. 配置模型：在 `论径后端/llm.local.json` 填写 `url`（Chat Completions 地址，通常以 `/v1/chat/completions` 结尾）、`model`、`api_key`。此文件由 Git 忽略。
+2. 配置模型：在 `论径后端/llm.local.json` 填写 `url`（Chat Completions 地址，通常以 `/v1/chat/completions` 结尾）、`model`、`api_key`。此文件由 Git 忽略。同时设置 `PLAN_LLM_URL` 和 `PLAN_LLM_MODEL` 时，使用整组环境配置，密钥取自 `PLAN_LLM_API_KEY`。
 3. 启动：在 `blog-v3` 执行 `npm run serve` 启动开发预览，或 `npm run build` 后用 `node server.js` 启动生产构建。
 
 ## 功能流程

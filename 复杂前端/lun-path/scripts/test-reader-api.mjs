@@ -14,6 +14,35 @@ process.env.LUNJING_PAPER_SEARCH = 'off';
 const { paperCatalog } = await import('../../../论径后端/recommendation/paper-catalog.mjs');
 const { paperStudyInput, selectedPaper } = await import('../server/selected-papers.mjs');
 const { applyRerank } = await import('../../../论径后端/recommendation/paper-rank.mjs');
+const studyPaper = selectedPaper('autoencoder-survey');
+
+function usePretestFixture(t) {
+  const rows = [
+    ['编码器', '编码器将什么映射为内部表示？', '输入', '模型名称', '样本标签', 'A'],
+    ['解码器', '解码器从内部表示生成什么？', '训练编号', '重建输出', '数据集名称', 'B'],
+    ['潜在表示', '输入压缩后的向量称为什么？', '潜在表示', '任务标签', '批大小', 'A'],
+    ['重建误差', '原图和重建图之间的差异属于哪类误差？', '重建误差', '标签噪声', '采样频率', 'A'],
+    ['未标注数据', '没有附加类别标签的样本叫什么？', '未标注数据', '标签字典', '类别概率', 'A'],
+  ];
+  const items = rows.map(([concept, stem, A, B, C, answer], index) => ({
+    concept: {concept, steps:[1], focus:[], why_needed:'理解论文中的自编码过程',
+      evidence:'编码器、解码器和重建目标', priority:4, standalone:true},
+    question: {id:'q' + (index + 1), stem, options:{A,B,C}, answer, explanation:'根据自编码器的基本概念判断。'},
+  }));
+  const payload = {choices:[{message:{content:JSON.stringify({items})}}]};
+  // The standard Python URL handler reads this fixture without opening a socket.
+  const settings = { LUNJING_MODEL_PROVIDER:'http', PLAN_LLM_MODEL:'test-fixture', PLAN_LLM_API_KEY:'',
+    PLAN_LLM_URL:'data:application/json;base64,' + Buffer.from(JSON.stringify(payload)).toString('base64') };
+  for (const [key, value] of Object.entries(settings)) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+    process.env[key] = value;
+  }
+}
+
 async function call(path, method = "GET", body, owner = cookie, setupResponse) {
   const req = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
   Object.assign(req, {
@@ -112,7 +141,7 @@ test('a reading plan uses the saved portrait and the prepared outline', async ()
   assert.ok(response.data.plan.route.some(step => step.section.includes('CNN 的改进算法')));
 });
 
-test('Crossref recommendations and manual search expose external DOI metadata only', async t => {
+test('Crossref is used for manual search while recommendations stay in the selected catalogue', async t => {
   process.env.LUNJING_PAPER_SEARCH = 'on';
   t.after(() => { process.env.LUNJING_PAPER_SEARCH = 'off'; });
   const queries = [];
@@ -132,12 +161,13 @@ test('Crossref recommendations and manual search expose external DOI metadata on
   const snapshot = {answers:{direction:{source:'self',values:[0]},intro:{source:'self',text:'PRIVATE'}},evidence:{}};
   const recommendation = await call('recommendations', 'POST', snapshot);
   assert.equal(recommendation.status, 201);
-  const search = recommendation.data.report.paperSearch;
+  assert.equal(recommendation.data.report.paperSearch.status, 'disabled');
+  assert.deepEqual(queries, []);
+  const search = (await call('paper-search', 'POST', {query:'机器学习'})).data;
   assert.equal(search.status, 'online');
   assert.deepEqual(search.papers.map(p => p.url), ['https://doi.org/10.9999/ml']);
   assert.equal(search.papers[0].abstract, undefined);
   assert.equal((await call('materials/' + encodeURIComponent(search.papers[0].id))).status, 404);
-  assert.equal((await call('paper-search', 'POST', {query:'机器学习'})).data.status, 'online');
   assert.deepEqual(queries, ['machine learning']);
   await new Promise(resolve => setTimeout(resolve, 1000));
   const manual = await call('paper-search', 'POST', {query:'特定论文题目'});
@@ -214,10 +244,10 @@ test('Codex unavailability and cancellation leave the reading plan usable', asyn
   assert.equal((await call('pretests', 'POST', {...testInput, mode:'skip'})).status, 201);
 });
 
-test('excerpt allows an explicit skip and stores an evidence-free initial portrait', async () => {
-  const material = await call('materials/scikit-learn');
+test('a selected paper allows an explicit skip and stores an evidence-free initial portrait', async () => {
+  const material = await call('materials/' + studyPaper.id);
   assert.equal(material.status, 200);
-  assert.equal(material.data.excerpt, true);
+  assert.ok(material.data.sections.length);
   const plan = await call('plans', 'POST', {
     paperId: material.data.id, contentVersion: material.data.version,
     input: {profile: {default_depth: '能讲清楚'}}
@@ -231,14 +261,12 @@ test('excerpt allows an explicit skip and stores an evidence-free initial portra
   assert.deepEqual((await call('pretests/' + skipped.data.test_id + '/paper-profile')).data, skipped.data.paper_profile);
 });
 
-test('the features lesson exposes and grades its server-side practice questions', async () => {
-  const material = await call('materials/features-labels-datasets');
-  assert.equal(material.data.pretestSampleCount, 3);
-  const plan = await call('plans', 'POST', {paperId:material.data.id, input:{profile:{}}});
+test('a generated pretest exposes student questions and grades the answers on the server', async t => {
+  usePretestFixture(t);
+  const plan = await call('plans', 'POST', {paperId:studyPaper.id, input:{profile:{}}});
   assert.equal(plan.status, 201);
-  const request = {planId:plan.data.planId, revision:plan.data.revision, mode:'sample'};
-  assert.equal((await call('pretests', 'POST', {...request, count:1})).status, 422);
-  const test = await call('pretests', 'POST', request);
+  const request = {planId:plan.data.planId, revision:plan.data.revision, mode:'quick'};
+  const test = await call('pretests', 'POST', {...request, count:3});
   assert.equal(test.status, 201);
   assert.equal(test.data.questions.length, 3);
   for (const question of test.data.questions) {
@@ -254,10 +282,11 @@ test('the features lesson exposes and grades its server-side practice questions'
   assert.ok(grade.data.paper_profile);
 });
 
-test("plan revisions, owner isolation and exactly-once grading", async () => {
+test("plan revisions, owner isolation and exactly-once grading", async t => {
+  usePretestFixture(t);
   const creation = await call("plans", "POST", {
-    paperId: "radiation",
-    contentVersion: "v1",
+    paperId: studyPaper.id,
+    contentVersion: studyPaper.version,
     input: { profile: { default_depth: "能讲清楚" } },
   });
   assert.equal(creation.status, 201);
@@ -276,7 +305,7 @@ test("plan revisions, owner isolation and exactly-once grading", async () => {
   const created = await call("pretests", "POST", {
     planId: id,
     revision: 2,
-    mode: "sample",
+    mode: "quick",
   });
   assert.equal(created.status, 201);
   const { test_id, questions } = created.data;
@@ -306,16 +335,17 @@ test("plan revisions, owner isolation and exactly-once grading", async () => {
   );
 });
 test("deduplicated visible time per subject and paper, with resolvable citations", async () => {
+  const [first, second] = studyPaper.sections;
   const event = {
     schemaVersion: 2,
     eventId: "one",
     sessionId: "visit",
-    paperId: "radiation",
-    contentVersion: "v1",
+    paperId: studyPaper.id,
+    contentVersion: studyPaper.version,
     at: 10000,
     kind: "paragraph-visible",
-    sectionId: "season",
-    paragraphId: "season-p1",
+    sectionId: first.id,
+    paragraphId: first.id + "-p1",
     startedAt: 5000,
     endedAt: 10000,
     durationMs: 5000,
@@ -326,21 +356,23 @@ test("deduplicated visible time per subject and paper, with resolvable citations
     {
       ...event,
       eventId: "two",
-      paragraphId: "season-p2",
+      sectionId: second.id,
+      paragraphId: second.id + "-p1",
       startedAt: 8000,
       durationMs: 2000,
     },
   ]) {
     assert.equal((await call("events", "POST", e)).status, 204);
   }
-  const { data } = await call("me/summary?paperId=radiation");
+  const summary = "me/summary?paperId=" + studyPaper.id;
+  const { data } = await call(summary);
   assert.equal(data.visibleMs, 5000);
   assert.equal(data.paragraphs.length, 2);
-  assert.equal((await call("me/summary?paperId=attention")).data.visibleMs, 0);
+  assert.equal((await call("me/summary?paperId=transformer")).data.visibleMs, 0);
   assert.equal(
     (
       await call(
-        "me/summary?paperId=radiation",
+        summary,
         "GET",
         null,
         "lj_reader=" + randomUUID(),
@@ -348,11 +380,10 @@ test("deduplicated visible time per subject and paper, with resolvable citations
     ).data.visibleMs,
     0,
   );
-  const r = await call("analyze", "POST", {
-    paperId: "radiation",
-    question: "峰值月份",
-    text: "训练集在八月达到峰值",
-  });
-  assert.equal(r.data.citations[0].range.start.paragraphId, "season-p1");
-  assert.match(r.data.explanation, /八月/);
+  const text = first.paragraphs[0].slice(0, 60);
+  const r = await call("analyze", "POST", {paperId:studyPaper.id, text,
+    range:{start:{paragraphId:event.paragraphId}}});
+  assert.equal(r.status, 200);
+  assert.equal(r.data.citations[0].range.start.paragraphId, event.paragraphId);
+  assert.ok(r.data.explanation.includes(text));
 });

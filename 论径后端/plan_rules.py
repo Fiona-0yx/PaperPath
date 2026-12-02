@@ -149,7 +149,7 @@ def plan_rules(data):
             "detail_level": profile.get("detail_level"),
             "stuck_preference": profile.get("stuck_preference"),
             "reading_habit": profile.get("reading_habit"),
-            "deadline": profile.get("deadline"),
+            "deadline": reading["deadline"],
         },
         "pre_reading_test": {"enabled": True, "num_questions": 5, "skippable": True},
         "post_reading_test": {"type": TEST[depth], "num_questions": 3},

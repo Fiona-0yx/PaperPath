@@ -39,7 +39,11 @@ LLM_CONFIG_PATH = Path(__file__).with_name("llm.local.json")
 
 
 def model_settings():
-    """文件配置整组优先，避免将另一服务的环境变量密钥发到新地址。"""
+    """完整环境配置可覆盖文件，地址、模型和密钥始终来自同一配置。"""
+    environment = {key: os.getenv(env, "").strip() for key, env in (
+        ("url", "PLAN_LLM_URL"), ("model", "PLAN_LLM_MODEL"), ("api_key", "PLAN_LLM_API_KEY"))}
+    if environment["url"] and environment["model"]:
+        return environment
     settings = {}
     if LLM_CONFIG_PATH.is_file():
         settings = json.loads(LLM_CONFIG_PATH.read_text(encoding="utf-8-sig"))
@@ -48,9 +52,6 @@ def model_settings():
         if not all(isinstance(value, str) for value in settings.values()):
             raise ValueError("llm.local.json 的配置值须为字符串")
         settings = {key: value.strip() for key, value in settings.items()}
-    if not any(settings.values()):
-        settings = {key: os.getenv(env, "").strip() for key, env in (
-            ("url", "PLAN_LLM_URL"), ("model", "PLAN_LLM_MODEL"), ("api_key", "PLAN_LLM_API_KEY"))}
     if not settings.get("url") or not settings.get("model"):
         raise ValueError("请在 llm.local.json 填写 url（完整接口地址）和 model（模型名）")
     return settings
