@@ -1,7 +1,9 @@
 export async function profileInput(answers = parent.journalShell?.intake?.submitted?.answers || {}, questionsUrl = "../shared/journal-questions.json") {
-
   const response = await fetch(questionsUrl);
-  const questions = await response.json();
+  return mapReadingProfile(answers, await response.json());
+}
+
+export function mapReadingProfile(answers, questions) {
   const mapped = {};
   function field(id, key, list, group = 0, multiple = false) {
     const a = answers[id];

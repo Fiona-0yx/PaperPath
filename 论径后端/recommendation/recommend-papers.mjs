@@ -1,27 +1,15 @@
 import { groveCategories } from '../../复杂前端/lun-path/shared/grove-categories.js';
 import { paperCatalog } from './paper-catalog.mjs';
 import { canCode, outcomeChoice, paperGuide } from './paper-guide.mjs';
-
-const taskKeywords = {};
+import { interestText, interestTopics } from './journal-intro-rules.mjs';
 
 function namedPapers(fields) {
-  const direction = fields.direction.answer;
-  const text = direction?.text ?? (direction?.other || fields.intro.answer?.text || '');
-  // Strip only affirmative wording and match the complete remaining topic.
-  const topics = text.toLowerCase().split(/[，,。.!！?？；;\n]/)
-    .filter(clause => !/(?:不想|不做|不学|不研究|不考虑|不涉及|不用|不是|没打算|无需|排除|\b(?:not|never|avoid|exclude|without|neither|nor)\b|n['’]t\b)/.test(clause))
-    .flatMap(clause => clause.split('、'))
-    .map(clause => clause.trim()
-      .replace(/^(?:而是\s*|(?:but|instead)\s+)/, '')
-      .replace(/^(?:这学期的?|我的|本学期的?)?(?:课程作业|课程项目|研究项目|项目|课题|目标|任务)(?:的主题)?是(?:想|要)?(?:做|研究|复现|了解)?/, '')
-      .replace(/^(?:我)?(?:更想|主要想|想要|想|希望|打算|计划|准备)(?:学习|了解|读|做|研究|复现|入门)?/, '')
-      .replace(/^my (?:course project|course assignment|project|assignment|research topic|goal|task) (?:is|focuses on)\s+/, '')
-      .replace(/^i (?:want|would like|plan) to (?:learn about|learn|study|read about|read|reproduce|work on|do|build)\s+/, '')
-      .replace(/^(?:一个\s*|an?\s+|to (?:do|study|work on)\s+)/, '')
-      .replace(/(?:的?(?:课程)?项目|方向|课题|\s+(?:course )?project)$/, '')
-      .trim());
+  const topics = interestTopics(interestText({direction: fields.direction.answer, intro: fields.intro.answer}, true));
+  const categoryNames = new Set(['机器学习', 'machine learning foundations',
+    ...groveCategories.flatMap(category => Object.values(category.title).map(label => label.toLowerCase()))]);
   return new Map(paperCatalog.flatMap(paper => {
-    const match = [...paper.keywords, ...(taskKeywords[paper.id] ?? [])].find(term => topics.includes(term));
+    const match = topics.find(topic => !categoryNames.has(topic) &&
+      [paper.title, ...paper.keywords].some(term => term.toLowerCase() === topic));
     return match ? [[paper.id, {paper, match}]] : [];
   }));
 }
@@ -43,11 +31,13 @@ function rankedPaper(paper, preferences, named) {
   return {paper, match, levelFit, practiceFit, score: (match ? 6 : 0) + levelFit + practiceFit};
 }
 
-function primaryReason(first, second, preferences, locale) {
+function primaryReason(first, second, preferences, locale, preferred) {
   const L = (zh, en) => locale === 'en' ? en : zh;
   const {paper, match, levelFit, practiceFit} = first;
-  const tied = first.score === second?.score;
+  const tied = !preferred && first.score === second?.score;
   const reason = [];
+  if (preferred) reason.push(L(`优先匹配你当前提出的「${first.category.title.zh}」方向。`,
+    `This paper matches your current priority of ${first.category.title.en}.`));
   if (match) reason.push(L(
     `这篇论文直接对应你提到的「${match}」。`,
     `This paper directly addresses “${match},” a topic you mentioned.`
@@ -96,6 +86,7 @@ export function recommendPapers(analysis, model, locale = 'zh') {
   const fields = Object.fromEntries(analysis.fields.map(field => [field.id, field]));
   const named = namedPapers(fields);
   const explicit = analysis.paperDirections.map(item => item.category).filter(Boolean);
+  const preferred = analysis.paperDirections.find(item => item.preferred)?.category;
   const inferred = [...named.values()].map(({paper}) => paper.category);
   const interests = explicit.length ? explicit : named.size ? inferred : model.interestCategories ?? [];
   const preferences = readingPreferences(fields);
@@ -104,7 +95,7 @@ export function recommendPapers(analysis, model, locale = 'zh') {
       .map(paper => rankedPaper(paper, preferences, named))
       .sort((a, b) => b.score - a.score || a.paper.id.localeCompare(b.paper.id));
     return first ? [{...first, category}] : [];
-  }).sort((a, b) => b.score - a.score);
+  }).sort((a, b) => Number(b.category.id === preferred) - Number(a.category.id === preferred) || b.score - a.score);
   const directions = ranked.map(({category, paper}) => {
     const {id, title, year, url} = paper;
     return {
@@ -124,7 +115,7 @@ export function recommendPapers(analysis, model, locale = 'zh') {
   }
   const [first, second] = ranked;
   const primaryRecommendation = first
-    ? {paperId: first.paper.id, reason: primaryReason(first, second, preferences, locale)}
+    ? {paperId: first.paper.id, reason: primaryReason(first, second, preferences, locale, preferred)}
     : null;
   return {directions, advice:readingAdvice(analysis, model, index), clarification, primaryRecommendation};
 }

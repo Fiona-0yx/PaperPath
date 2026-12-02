@@ -24,9 +24,11 @@ export function rankProfile(fields, locale) {
 export function applyRerank(analysis, readingPlan, rerank, locale) {
   if (!Array.isArray(rerank?.order) || !rerank.order.length) return null;
   const fields = Object.fromEntries(analysis.fields.map(field => [field.id, field]));
-  const byId = new Map(paperCatalog.map(paper => [paper.id, paper]));
-  const ordered = rerank.order.map(id => byId.get(id)).filter(Boolean).slice(0, 6);
-  if (!ordered.length) return null;
+  const categories = readingPlan.directions.map(direction => direction.category);
+  const preferred = analysis.paperDirections.find(direction => direction.preferred)?.category;
+  const byId = new Map(candidatePapers(categories).map(paper => [paper.id, paper]));
+  const ordered = [...new Set(rerank.order)].map(id => byId.get(id)).filter(Boolean).slice(0, 6);
+  if (!ordered.length || (preferred && ordered[0].category !== preferred)) return null;
   const directions = ordered.map(paper => {
     const category = groveCategories.find(c => c.id === paper.category);
     return {

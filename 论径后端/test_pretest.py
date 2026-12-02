@@ -104,6 +104,33 @@ class PretestTests(unittest.TestCase):
             ("generating", 2), "model", ("validating", 2),
         ])
 
+    def test_quick_generation_receives_the_prepared_material_and_portrait(self):
+        path = Path(__file__).with_name("recommendation") / "paper-materials.json"
+        brief = json.loads(path.read_text(encoding="utf-8"))["autoencoder-survey"]
+        data = {
+            "paper": {"title": "自编码神经网络理论及应用综述", "abstract": brief["summary"],
+                      "section_titles": ["摘要", *brief["outline"]], "key_concepts": brief["concepts"]},
+            "profile": {"interests": ["深度学习"], "default_depth": "能讲清楚"},
+        }
+        calls = []
+
+        def complete(prompt, task):
+            calls.append(task)
+            return {"items": [{
+                "concept": {"concept": "编码器", "steps": [1], "focus": [],
+                            "why_needed": "帮助理解潜在表示", "evidence": "编码器、解码器和重建目标",
+                            "priority": 5, "standalone": True},
+                "question": {"id": "q1", "stem": "哪一部分把输入变成潜在表示？",
+                             "options": {"A": "编码器", "B": "解码器", "C": "误差指标"},
+                             "answer": "A", "explanation": "编码器将输入映射为潜在表示。"},
+            }]}
+
+        result = generate_pretest(data, plan_generate(data), complete, quick=True, count=1)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["paper"], data["paper"])
+        self.assertEqual(calls[0]["profile"], data["profile"])
+        self.assertEqual(result["questions"][0]["concept"], "编码器")
+
     def test_codex_bridge_preserves_pretest_validation_and_student_view(self):
         concept = self.mock_model(CONCEPT_PROMPT, {"focus": self.plan["focus"]})["concepts"][0]
         question = self.mock_model("", {"concepts": [{"id": "q1", **concept}]})["questions"][0]

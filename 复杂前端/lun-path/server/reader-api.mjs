@@ -6,9 +6,10 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { runCodexJson } from "../../../论径后端/recommendation/questionnaire-codex.mjs";
+import { analyzeQuestionnaire, readingProfile } from "../../../论径后端/recommendation/questionnaire-report.mjs";
 import { summarizeEvents } from "../shared/reader-summary.js";
-import { selectedPaper } from "./selected-papers.mjs";
-import { recommendations } from './recommendations.mjs';
+import { paperStudyInput, preparedMaterial, selectedPaper } from "./selected-papers.mjs";
+import { recommendations, recommendedMaterials } from './recommendations.mjs';
 import { searchByKeyword } from './paper-search.mjs';
 import { candidatePapers, rankProfile, applyRerank } from '../../../论径后端/recommendation/paper-rank.mjs';
 
@@ -352,9 +353,9 @@ export async function readerRoute(req, res, url, read, json) {
         level: paper.level,
         handsOn: paper.handsOn,
         category: paper.category,
-        guide: paper.guide[locale === 'en' ? 1 : 0],
+        summary: preparedMaterial(paper.id)?.summary ?? paper.guide[locale === 'en' ? 1 : 0],
       }));
-      if (candidates.length >= 2) {
+      if (candidates.length >= 2 && process.env.QUESTIONNAIRE_MODEL_PROVIDER?.trim() !== 'none') {
         const rerank = await callWorker({
           op: 'rank_papers',
           candidates,
@@ -362,7 +363,10 @@ export async function readerRoute(req, res, url, read, json) {
           locale,
         });
         const applied = applyRerank(report.analysis, report.readingPlan, rerank, locale);
-        if (applied) report.readingPlan = applied;
+        if (applied) {
+          report.localPapers = recommendedMaterials(applied, locale, report.readingPlan.directions);
+          report.readingPlan = applied;
+        }
       }
     } catch (error) {
       // 模型未配置或超时：保留上面的规则推荐结果。
@@ -393,14 +397,15 @@ export async function readerRoute(req, res, url, read, json) {
     const b = await payload(),
       paper = paperFor(b.paperId, b.contentVersion);
     if (!object(b.input)) fail(422, "INVALID_INPUT", "缺少 input");
+    const portrait = database().prepare('SELECT snapshot,report FROM portraits WHERE owner=?').get(owner);
+    const savedProfile = portrait ? readingProfile(analyzeQuestionnaire(JSON.parse(portrait.snapshot)),
+      JSON.parse(portrait.report).readingPlan) : {};
     const input = {
       ...b.input,
-      paper: {
-        title: paper.title,
-        abstract: paper.abstract,
-        language: paper.language || "英文",
-        section_titles: paper.sections.map((s) => s.heading),
-      },
+      ...(Object.keys(savedProfile).length && (b.input.profile === undefined || object(b.input.profile))
+        ? { profile: { ...savedProfile, ...b.input.profile,
+          ...(savedProfile.interests && { interests: savedProfile.interests }) } } : {}),
+      paper: paperStudyInput(paper),
     };
     const plan = await callWorker({ op: "plan", input }),
       planId = randomUUID();

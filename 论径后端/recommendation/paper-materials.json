@@ -1,0 +1,127 @@
+{
+  "neural-network-history": {
+    "summary": "回顾人工神经网络从早期神经元模型、感知器和学习规则到多层网络与深度学习的发展。文章梳理不同阶段的突破与局限，并讨论神经网络研究的后续方向。",
+    "outline": ["引言", "神经网络发展回顾", "深度学习研究进展", "总结和展望"],
+    "concepts": ["人工神经元", "感知器", "反向传播", "深层网络", "非线性"]
+  },
+  "gan-image-generation": {
+    "summary": "综述生成对抗网络在图像生成中的用法，对比从随机向量生成图像和对已有图像做转换。文章讨论生成器与判别器的训练目标、模式崩溃以及图像质量和多样性的评估。",
+    "outline": ["引言", "GAN 的介绍", "基于 GAN 做图像生成的一般方法", "基于随机向量生成图像", "基于图像转换生成图像", "生成图像质量和多样性的评估方法", "总结和展望"],
+    "concepts": ["生成器", "判别器", "条件生成", "模式崩溃", "样本多样性"]
+  },
+  "gcn-survey": {
+    "summary": "介绍图上不规则的邻接关系为何需要专门的卷积和池化方法，比较谱方法与空间方法，并梳理图卷积神经网络的进展及应用。",
+    "outline": ["引言", "符号定义", "图卷积神经网络", "图卷积神经网络的新进展", "应用", "未来研究方向展望", "总结"],
+    "concepts": ["邻接关系", "邻居聚合", "图拉普拉斯", "谱方法", "图池化"]
+  },
+  "semi-supervised-learning": {
+    "summary": "讨论如何同时利用有标签样本和未标注样本。文章梳理半监督学习的假设和适用条件，覆盖分类、回归、聚类与降维，并介绍误差界及样本复杂度。",
+    "outline": ["引言", "半监督学习概述", "半监督分类方法", "半监督回归方法", "半监督聚类方法", "半监督降维方法", "理论分析与展望"],
+    "concepts": ["样本标签", "未标注数据", "聚类假设", "分类与回归", "样本复杂度"]
+  },
+  "distributed-constraint-optimization": {
+    "summary": "介绍多个智能体如何在各自掌握部分变量和约束的情形下协调决策。文章给出分布式约束优化的建模框架，比较完全算法与近似方法及其求解思路。",
+    "outline": ["引言", "分布式约束优化问题描述", "分布式约束优化算法分类", "分布式约束优化问题完全算法", "近似算法", "结论与展望"],
+    "concepts": ["决策变量", "约束与代价", "全局目标", "搜索", "完全算法与近似算法"]
+  },
+  "offline-rl-evaluation": {
+    "summary": "梳理如何利用行为策略已经收集的轨迹估计目标策略的表现。重点是两种策略分布不同时的评估困难，以及不同估计方法在偏差和方差上的取舍。",
+    "outline": ["引言", "预备知识", "离线策略评估模型分类", "离线策略评估的应用", "实验", "未来研究方向", "总结"],
+    "concepts": ["行为策略", "目标策略", "回报", "重要性采样", "偏差与方差"]
+  },
+  "cnn-survey": {
+    "summary": "从卷积层、池化层和全连接层解释卷积神经网络如何把输入转换成逐层表征，并整理结构改进、训练方法、开源工具和实际应用。",
+    "outline": ["引言", "CNN 概述", "卷积层、池化层、全连接层", "CNN 的改进算法", "训练方法及开源工具", "实际应用"],
+    "concepts": ["卷积核", "权值共享", "感受野", "池化", "特征图"]
+  },
+  "autoencoder-survey": {
+    "summary": "综述自编码器如何用编码器、解码器和重建目标从未标注数据学习表征。文章比较传统与改进自编码器，讨论它们在降维、异常检测和数据生成等任务中的用途。",
+    "outline": ["引言", "传统自编码器", "改进的自编码器", "自编码器对比与分析", "实际应用", "总结"],
+    "concepts": ["编码器", "解码器", "潜在表示", "重建误差", "稀疏约束"]
+  },
+  "knowledge-distillation": {
+    "summary": "从模型压缩的需求出发介绍如何将教师模型的知识传给学生模型。文章按知识传递形式、学习方式和任务目的梳理典型蒸馏方法及应用。",
+    "outline": ["引言", "理论基础及分类", "知识传递形式", "学习方式", "学习目的", "主要应用", "原理和解释", "总结"],
+    "concepts": ["教师模型", "学生模型", "软标签", "特征蒸馏", "模型压缩"]
+  },
+  "deep-cnn-cv": {
+    "summary": "介绍深度卷积网络的局部连接、权值共享和池化如何帮助学习视觉表征，并梳理卷积神经网络在计算机视觉任务中的应用及其对视觉认知研究的启示。",
+    "outline": ["引言", "卷积神经网络及其相关技术", "卷积神经网络的应用", "视觉认知的理论启示", "展望"],
+    "concepts": ["局部连接", "权值共享", "池化", "视觉表征", "图像识别"]
+  },
+  "monocular-depth-estimation": {
+    "summary": "讨论如何从单张图像估计场景深度，梳理有监督、无监督和半监督方法所利用的训练信息，以及单目深度估计的应用与发展方向。",
+    "outline": ["引言", "概述", "有监督学习方法", "无监督学习方法", "半监督学习方法", "总结与展望"],
+    "concepts": ["深度图", "单目尺度", "深度监督", "几何约束", "三维重建"]
+  },
+  "video-object-segmentation": {
+    "summary": "综述如何在一段视频的各帧中定位并分割指定前景对象。文章介绍常用数据集和指标，对比半监督、无监督与交互式方法，并收录实验比较。",
+    "outline": ["引言", "常用数据集与评估标准", "半监督的方法", "无监督的方法", "交互式的方法", "实验结果比较与分析", "总结"],
+    "concepts": ["像素掩码", "前景对象", "跨帧一致性", "首帧标注", "分割评估"]
+  },
+  "word-embedding-survey": {
+    "summary": "从独热表示的稀疏性引出低维稠密词向量，梳理主要的分布式词表示方法，以及语义关系、数据稀疏和方法评估等问题。",
+    "outline": ["引言", "单词表示形式简介", "词向量表示方法", "主要挑战以及已有解决方案", "单词表示未来研究方向展望", "结束语"],
+    "concepts": ["独热编码", "稠密向量", "词语共现", "分布式表示", "语义相似度"]
+  },
+  "neural-machine-translation": {
+    "summary": "梳理神经机器翻译从序列到序列方法的发展，说明编码器、解码器等组件在源句到目标句转换中的角色，并讨论主要进展和评测。",
+    "outline": ["引言", "经典神经机器翻译模型及其问题与挑战", "神经网络在机器翻译中的应用", "神经机器翻译研究进展", "基于神经网络的机器翻译评测", "未来研究方向", "小结"],
+    "concepts": ["序列到序列", "编码器", "解码器", "注意力", "机器翻译评测"]
+  },
+  "topic-model-survey": {
+    "summary": "介绍怎样根据词项的共现关系，为文档学习潜在主题表示。文章比较以 LDA 为代表的概率主题模型、神经主题模型及其他变体，并整理相关应用与评估。",
+    "outline": ["引言", "基本数学概念介绍", "概率主题模型", "基于神经网络结构的主题模型", "主题模型的应用", "主题模型的数据集和评价指标及实验比较", "结论"],
+    "concepts": ["潜变量", "词项共现", "文档主题分布", "主题词分布", "LDA"]
+  },
+  "dropout": {
+    "summary": "研究训练期随机让部分单元失活能否缓解神经网络过拟合。文章解释随机子网络和推理时的近似处理，并用实验比较分类等任务上的效果。",
+    "outline": ["Introduction", "Dropout method", "Training and inference", "Experimental results", "Conclusion"],
+    "concepts": ["过拟合", "正则化", "随机掩码", "保留概率", "训练与推理"]
+  },
+  "lstm": {
+    "summary": "研究循环网络长期保存信息时遇到的误差衰减问题，提出长短期记忆结构，通过记忆单元和门控制信息流，并在序列任务上评估其学习能力。",
+    "outline": ["Introduction", "Previous Work", "Previous error propagation methods", "The Concept of Long Short-Term Memory", "Experiments"],
+    "concepts": ["循环网络", "长程依赖", "梯度衰减", "记忆单元", "门控"]
+  },
+  "random-forest": {
+    "summary": "将带随机输入的多棵决策树组合成随机森林。文章分析单棵树的预测能力和树之间的相关性如何影响总体泛化误差，并讨论分类与回归实验。",
+    "outline": ["Introduction", "Characterizing the Accuracy of Random Forests", "Strength and Correlation", "Empirical Results in Regression", "Remarks and Conclusions"],
+    "concepts": ["决策树", "集成投票", "随机特征", "树之间的相关性", "泛化误差"]
+  },
+  "adam": {
+    "summary": "提出用梯度的一阶矩与二阶原始矩估计调节参数更新的 Adam 优化算法。文章说明更新规则与初始偏差修正，并给出收敛分析和实验比较。",
+    "outline": ["Introduction", "Algorithm", "Adam’s Update Rule", "Initialization Bias Correction", "Convergence Analysis", "Experiments"],
+    "concepts": ["随机梯度", "指数移动平均", "一阶矩", "二阶原始矩", "初始偏差修正"]
+  },
+  "alexnet": {
+    "summary": "用深层卷积网络完成 ImageNet 大规模图像分类，介绍卷积结构、ReLU 和多 GPU 训练，以及通过数据增强和 Dropout 抑制过拟合的方法。",
+    "outline": ["Introduction", "The Dataset", "The Architecture", "Reducing Overfitting", "Details of Learning", "Results"],
+    "concepts": ["图像分类", "卷积层", "ReLU", "数据增强", "Top-k 误差"]
+  },
+  "resnet": {
+    "summary": "用残差分支和跳连把深层网络的一部分变为学习相对输入的变化量。文章通过不同深度的对照和视觉任务实验，讨论残差结构如何改善深层模型训练。",
+    "outline": ["Introduction", "Related Work", "Deep Residual Learning", "Experiments"],
+    "concepts": ["残差映射", "跳跃连接", "恒等映射", "网络深度", "训练误差"]
+  },
+  "yolo": {
+    "summary": "把目标检测统一为一次网络前向计算，同时预测边界框和类别信息。文章比较其检测速度、定位误差和其他系统的表现，并展示实时检测应用。",
+    "outline": ["Introduction", "Unified Detection", "Comparison to Other Detection Systems", "Experiments", "Real-Time Detection In The Wild", "Conclusion"],
+    "concepts": ["目标检测", "边界框", "交并比", "类别概率", "速度与精度"]
+  },
+  "mask-rcnn": {
+    "summary": "在 Faster R-CNN 的检测框架上增加预测像素掩码的分支，使模型同时给出类别、边界框和实例掩码。文中还讨论区域对齐和方法向人体姿态估计的扩展。",
+    "outline": ["Introduction", "Related Work", "Mask R-CNN", "Experiments: Instance Segmentation", "Mask R-CNN for Human Pose Estimation"],
+    "concepts": ["实例分割", "边界框", "像素掩码", "RoIAlign", "多任务学习"]
+  },
+  "transformer": {
+    "summary": "用注意力组织序列模型中的信息交互，提出基于注意力的编码器和解码器结构。文章解释多头注意力和位置编码，并在机器翻译任务上报告训练与评测。",
+    "outline": ["Introduction", "Background", "Model Architecture", "Why Self-Attention", "Training", "Results", "Conclusion"],
+    "concepts": ["自注意力", "查询、键和值", "多头注意力", "位置编码", "序列到序列"]
+  },
+  "bert": {
+    "summary": "提出用双向 Transformer 编码器预训练通用语言表示。文章解释掩码语言模型和句间预测任务，并用下游任务实验与消融研究检验预训练和微调的作用。",
+    "outline": ["Introduction", "Related Work", "BERT", "Experiments", "Ablation Studies", "Conclusion"],
+    "concepts": ["双向上下文", "掩码语言模型", "句间关系", "预训练", "微调"]
+  }
+}

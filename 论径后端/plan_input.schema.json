@@ -339,6 +339,11 @@
                 }
               ]
             },
+            "key_concepts": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            },
             "has_formulas": {
               "anyOf": [
                 {

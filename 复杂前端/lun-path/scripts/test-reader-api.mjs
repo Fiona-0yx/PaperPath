@@ -11,6 +11,9 @@ const { handleRequest } = await import("../server/index.mjs");
 const cookie = "lj_reader=" + randomUUID();
 process.env.QUESTIONNAIRE_MODEL_PROVIDER = 'none';
 process.env.LUNJING_PAPER_SEARCH = 'off';
+const { paperCatalog } = await import('../../../论径后端/recommendation/paper-catalog.mjs');
+const { paperStudyInput, selectedPaper } = await import('../server/selected-papers.mjs');
+const { applyRerank } = await import('../../../论径后端/recommendation/paper-rank.mjs');
 async function call(path, method = "GET", body, owner = cookie, setupResponse) {
   const req = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
   Object.assign(req, {
@@ -39,9 +42,9 @@ test('portrait recommendations persist per browser and link only to available lo
   const saved = await call('recommendations', 'POST', snapshot);
   assert.equal(saved.status, 201);
   assert.equal(saved.data.report.modelStatus, 'disabled');
-  assert.equal(saved.data.report.paperSearch.status, 'fallback');
+  assert.equal(saved.data.report.paperSearch.status, 'disabled');
   assert.ok(saved.data.report.readingPlan.directions.length);
-  assert.ok(saved.data.report.localPapers.some(p => p.id === 'attention'));
+  assert.equal(saved.data.report.localPapers.length, 5);
   assert.ok(saved.data.report.localPapers.every(p => p.categoryId === 'machine-learning'));
   assert.deepEqual((await call('recommendations')).data, saved.data);
   assert.equal((await call('recommendations', 'GET', null, other)).status, 404);
@@ -50,9 +53,63 @@ test('portrait recommendations persist per browser and link only to available lo
   assert.deepEqual((await call('recommendations')).data, saved.data);
   const external = await call('recommendations', 'POST', {answers:{direction:{source:'self',values:[3]}},locale:'en'});
   assert.equal(external.status, 201);
-  assert.equal(external.data.report.localPapers.length, 0);
+  assert.equal(external.data.report.localPapers.length, 5);
   assert.equal(external.data.report.readingPlan.directions[0].category, 'computer-vision');
   assert.equal((await call('recommendations', 'DELETE')).status, 405);
+});
+
+test('the curated catalogue has a local reading brief for each of its 25 papers', () => {
+  assert.equal(new Set(paperCatalog.map(paper => paper.id)).size, 25);
+  const languages = {};
+  for (const item of paperCatalog) {
+    const paper = selectedPaper(item.id);
+    assert.equal(paper?.categoryId, item.category);
+    const input = paperStudyInput(paper);
+    assert.ok(input.abstract.length > 30);
+    assert.equal(input.section_titles[0], '摘要');
+    assert.ok(input.section_titles.length >= 5);
+    assert.equal(input.key_concepts.length, 5);
+    const counts = languages[item.category] ??= {'中文':0, '英文':0};
+    counts[input.language]++;
+  }
+  assert.equal(Object.keys(languages).length, 5);
+  for (const counts of Object.values(languages)) assert.deepEqual(counts, {'中文':3, '英文':2});
+});
+
+test('the written deep-learning priority survives fallback ranking and model reranking', async () => {
+  const intro = {source:'self', text:'想入门神经网络。我现在正在学深度学习。'};
+  const owner = 'lj_reader=' + randomUUID();
+  for (const direction of [
+    {source:'intro', values:[1], quote:'想入门神经网络'},
+    {source:'self', edited:true, text:'我想学深度学习'},
+    {source:'self', values:[1], other:'我想学深度学习'},
+  ]) {
+    const saved = await call('recommendations', 'POST', {answers:{intro, direction}}, owner);
+    assert.equal(saved.status, 201);
+    const {analysis, readingPlan, localPapers} = saved.data.report;
+    const primary = readingPlan.primaryRecommendation;
+    assert.equal(readingPlan.directions[0].category, 'deep-learning');
+    assert.match(primary.reason, /深度学习/);
+    assert.equal(localPapers.find(p => p.id === primary.paperId).reason, primary.reason);
+    assert.equal(applyRerank(analysis, readingPlan, {order:['dropout']}, 'zh'), null);
+    assert.equal(applyRerank(analysis, readingPlan, {order:['resnet']}, 'zh').primaryRecommendation.paperId, 'resnet');
+  }
+  const negated = await call('recommendations', 'POST', {
+    answers:{intro, direction:{source:'self', text:'我不想学深度学习'}},
+  }, owner);
+  assert.equal(negated.data.report.readingPlan.primaryRecommendation, null);
+});
+
+test('a reading plan uses the saved portrait and the prepared outline', async () => {
+  const owner = 'lj_reader=' + randomUUID();
+  const saved = await call('recommendations', 'POST', {
+    answers:{direction:{source:'self', text:'我想学深度学习'}, outcome:{source:'self', values:[1]}},
+  }, owner);
+  assert.equal(saved.status, 201);
+  const response = await call('plans', 'POST', {paperId:'cnn-survey', input:{}}, owner);
+  assert.equal(response.status, 201);
+  assert.equal(response.data.plan.depth, '能讲清楚');
+  assert.ok(response.data.plan.route.some(step => step.section.includes('CNN 的改进算法')));
 });
 
 test('Crossref recommendations and manual search expose external DOI metadata only', async t => {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { introInferences } from './journal-intro-rules.mjs';
+import { interestText, interestTopics, introInferences } from './journal-intro-rules.mjs';
 import { groveCategories } from '../../复杂前端/lun-path/shared/grove-categories.js';
+import { mapReadingProfile } from '../../复杂前端/lun-path/src/profile-input.js';
 
 const questions = JSON.parse(readFileSync(new URL('../../复杂前端/lun-path/shared/journal-questions.json', import.meta.url), 'utf8'));
 const byId = new Map(questions.map(question => [question.id, question]));
@@ -14,8 +15,8 @@ const readingTopics = {
     ['作者怎样把预测误差转成一次参数更新？', 'How do the authors turn prediction error into a parameter update?']
   ],
   'deep-learning': [
-    ['残差连接与深层网络训练', 'Residual connections in deep network training'],
-    ['增加残差连接后，作者用什么对照实验说明训练发生了变化？', 'What controlled experiment shows how residual connections change training?']
+    ['深层模型的表征与训练', 'Representations and training in deep models'],
+    ['论文中的网络怎样提取表征，或解决了深层模型训练中的什么问题？', 'How does the model learn representations, or what difficulty in training deep models does it address?']
   ],
   'computer-vision': [
     ['图像分类与数据增强', 'Image classification and data augmentation'],
@@ -223,18 +224,18 @@ function recommend(fields) {
 function paperDirections(fields, locale) {
   const english = locale === 'en';
   const L = (zh, en) => english ? en : zh;
-  const { direction, outcome } = Object.fromEntries(fields.map(field => [field.id, field]));
+  const { direction, intro, outcome } = Object.fromEntries(fields.map(field => [field.id, field]));
   const answer = direction.answer;
   const categoryAnswers = byId.get('direction').options;
-  const labelsByLanguage = categoryAnswers.flat().map(label => label.toLowerCase());
-  const correction = (answer?.text ?? answer?.other)?.split(/[、，,；;\n]/).map(part => part.trim().toLowerCase()).filter(Boolean);
-  const correctedLabels = correction?.every(label => labelsByLanguage.includes(label)) ? correction : [];
-  const selected = categoryAnswers.flatMap((labels, index) => {
-    const chosen = answer?.values?.includes(index) ||
-      labels.some(label => correctedLabels.includes(label.toLowerCase()));
-    if (!chosen) return [];
-    return groveCategories.filter(category => category.title.zh === labels[0]);
-  });
+  const topics = interestTopics(interestText({direction: answer, intro: intro.answer}));
+  const written = topics.flatMap(topic => groveCategories.filter(category => {
+    const labels = categoryAnswers.find(option => option[0] === category.title.zh) || [];
+    return (topic === '机器学习' && category.id === 'machine-learning') ||
+      [...labels, ...Object.values(category.title)].some(label => label.toLowerCase() === topic);
+  }));
+  const checked = groveCategories.filter(category => answer?.values?.some(index =>
+    categoryAnswers[index][0] === category.title.zh));
+  const selected = [...new Set([...written, ...(written.length && answer?.source === 'intro' ? [] : checked)])];
   if (!selected.length) {
     return [{
       topic: L('确认一个优先选文方向', 'Choose a topic to read about first'),
@@ -250,8 +251,9 @@ function paperDirections(fields, locale) {
   const target = outcome.answer?.values?.[0];
   return selected.map(category => {
     const [subtopic, question] = (target === 2 && reproductionTopics[category.id]) || readingTopics[category.id];
-    const evidenceIds = ['direction'];
-    const notes = [direction.source === 'intro'
+    const inferred = direction.source !== 'self' || (written.includes(category) && !answer?.text && !answer?.other);
+    const evidenceIds = [inferred ? 'intro' : 'direction'];
+    const notes = [inferred
       ? L('首句提供了这一兴趣线索，确认后再选文。', 'Your introduction suggests this topic. Confirm it before choosing a paper.')
       : L('问卷记录了对这一方向的兴趣。', 'You indicated an interest in this topic.')];
     let readingQuestion = L(...question);
@@ -265,6 +267,7 @@ function paperDirections(fields, locale) {
     }
     return {
       category: category.id,
+      ...(category === written[0] && { preferred: true }),
       topic: L(category.title.zh, category.title.en) + ' · ' + L(...subtopic),
       reason: notes.join(L('', ' ')),
       readingQuestion,
@@ -290,4 +293,13 @@ export function analyzeQuestionnaire(snapshot, { locale = 'zh' } = {}) {
       ['开放作答与系统推测仍需通过试读进一步核对。', 'Open responses and system inferences still need confirmation through reading.']
     ]
   };
+}
+
+export function readingProfile(analysis, readingPlan) {
+  const answers = Object.fromEntries(analysis.fields.map(field => [field.id, field.answer]));
+  const profile = mapReadingProfile(answers, questions);
+  const categories = analysis.paperDirections.map(direction => direction.category).filter(Boolean);
+  const interests = [...new Set(categories.length ? categories : readingPlan?.directions?.map(direction => direction.category))]
+    .map(id => groveCategories.find(category => category.id === id)?.title.zh).filter(Boolean);
+  return interests.length ? {...profile, interests} : profile;
 }
