@@ -1,0 +1,5 @@
+# 换行符规范
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
