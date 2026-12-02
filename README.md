@@ -1,44 +1,64 @@
 # 论径（PaperPath）
 
-论径是一个自适应的论文阅读学习智能体。它先通过问卷采集你的学习画像，推荐适合的论文，生成个性化读前测试，再在阅读中按你的偏好补讲薄弱概念、回答原文问题，并随「懂了/还是不懂」更新画像，形成「画像 → 推荐 → 读前测试 → 阅读补讲 → 画像更新」的闭环。
+论径是面向本科生的自适应论文阅读学习智能体。它通过问卷了解读者当前想学的主题、阅读目标和困难，推荐合适的论文，再用读前测试和阅读中的反馈更新篇内画像，帮助读者决定先读什么、遇到难点时怎么读。
+
+## 可以用论径做什么
+
+1. **填写手账，查看推荐。** 从首页进入手账，填写兴趣方向、阅读目的、英文阅读和公式讲解偏好等信息。系统优先匹配明确写下的当前兴趣，再按阅读目标排序。已配置模型时可在候选书单内重排，模型不可用时保留规则推荐。
+2. **浏览书单或主动检索。** 精选书单涵盖机器学习、神经网络、深度学习、计算机视觉和自然语言处理，每个方向 3 篇中文、2 篇英文，共 25 篇。「搜书目」通过 Crossref 查题名、关键词或 DOI。「搜正文」在站内收录文本里找段落并跳转。可输入 DOI `10.1371/journal.pone.0316019` 打开站内收录的 PLOS 论文。[精选书单](论径后端/recommendation/paper-catalog.mjs)
+3. **做读前测试。** 系统结合已保存的画像、阅读目标与论文的概括、阅读目录和候选考点，默认生成 5 道单选题。可以选择「不确定」或跳过测试，判分结果会纳入本篇画像。[论文出题材料](论径后端/recommendation/paper-materials.json)
+4. **边读边补讲。** 阅读页支持查找正文、调整字号、划线和选段问答。薄弱概念可点击查看补讲和「为什么这样讲」，并用「懂了」或「还是不懂」反馈。在线解释不可用时，阅读页可以返回可定位的原文摘录。
+
+## 在本地运行
+
+需要 Node.js 22.13 或更新版本，以及 Python 3。在仓库根目录运行下面的命令安装 Python 依赖。
+
+```sh
+python -m pip install -r "./论径后端/requirements.txt"
+```
+
+如果服务使用的 Python 不在 PATH 中，可通过 `LUNJING_PYTHON` 指定解释器路径。
+
+### Windows 一键启动
+
+双击根目录的 [`start.bat`](start.bat)。脚本会检查 Node.js，并在缺少 `node_modules` 或 `dist` 时安装前端依赖或执行构建。服务默认在 `http://localhost:8765`，关闭命令行窗口即可停止。修改前端代码后，可在 `blog-v3` 重新运行 `npm run build` 更新构建产物。
+
+### 手动启动
+
+在 `blog-v3` 下安装一次依赖，之后按需启动开发服务或构建产物。
+
+```sh
+npm install
+npm run serve
+```
+
+开发地址以终端输出为准。运行 `npm run build` 后，可用 `node server.js` 启动生产构建，默认端口为 `8765`。
+
+### 配置在线模型
+
+- **兼容 Chat Completions 的服务**。在 `论径后端/llm.local.json` 填写 `url`（完整接口地址）、`model` 和 `api_key`。同时设置 `PLAN_LLM_URL` 和 `PLAN_LLM_MODEL` 时，服务使用整组环境配置，密钥读取 `PLAN_LLM_API_KEY`。`llm.local.json` 已被 Git 忽略。
+- **本机 Codex CLI**。确认本机 CLI 已登录，再在 `blog-v3` 运行 `npm run serve:codex`。这个模式支持在线读前出题，默认地址为 `http://127.0.0.1:8080`，可通过 `PORT` 修改。找不到 CLI 时可设置 `QUESTIONNAIRE_CODEX_BIN`。Python 缺少依赖时，可在 `blog-v3` 执行 `npm run setup:python`，必要时先用 `LUNJING_PYTHON` 指定解释器。
+
+启动后可打开 `/#/article?paper=autoencoder-survey`，点击「生成个性化读前测试」验证在线出题。
 
 ## 项目结构
 
 | 目录 | 内容 |
 | --- | --- |
-| [blog-v3](blog-v3/) | 前台（Vue 3 + Vite），论径整合入口：藤蔓首页、推荐卡片、论文阅读页、读前测试与篇内画像 |
-| [复杂前端/lun-path](复杂前端/lun-path/) | 论径前端：藤蔓场景、问卷手账、画像、推荐与检索，以及挂载在博客下的 Node 阅读接口 |
-| [论径后端](论径后端/) | Python 阅读方案、读前测试、篇内画像、在线补讲与问答；`recommendation/` 为论文推荐算法 |
-| [项目文档](项目文档/) | 产品需求、阅读页与 Agent 闭环、阅读行为采集与时间轴 |
+| [blog-v3](blog-v3/) | Vue 3 和 Vite 主站，包含藤蔓首页、推荐卡片、论文阅读页和篇内画像 |
+| [复杂前端/lun-path](复杂前端/lun-path/) | 问卷手账、论文检索、站内收录文本和 Node 阅读接口 |
+| [论径后端](论径后端/) | Python 阅读方案、出题判分、补讲和问答，以及论文推荐规则与书单 |
+| [项目文档](项目文档/) | 产品需求、阅读流程和阅读行为采集说明 |
 
-`blog-server/`（原博客后端）与 `blog-v3-admin/`（原博客管理后台）保留在根目录，未接入论径流程，仅供原博客功能参考。
-
-## 运行
-
-- **一键启动（Windows）**：双击根目录的 `start.bat`。首次会自动构建前端，随后在 `http://localhost:8765` 打开论径；关闭命令行窗口即停止服务。
-
-手动方式：
-
-1. 安装依赖：在 `blog-v3` 执行 `npm install`（Node ≥ 22.13）；在 `论径后端` 执行 `pip install -r requirements.txt`。
-2. 配置模型：在 `论径后端/llm.local.json` 填写 `url`（Chat Completions 地址，通常以 `/v1/chat/completions` 结尾）、`model`、`api_key`。此文件由 Git 忽略。同时设置 `PLAN_LLM_URL` 和 `PLAN_LLM_MODEL` 时，使用整组环境配置，密钥取自 `PLAN_LLM_API_KEY`。
-3. 启动：在 `blog-v3` 执行 `npm run serve` 启动开发预览，或 `npm run build` 后用 `node server.js` 启动生产构建。
-
-## 功能流程
-
-1. 首页藤蔓 → 「开始」进入问卷手账，填写阅读目的、兴趣方向、英文水平、公式偏好、讲解详细度、卡住偏好、时间节点等。
-2. 提交后生成初始画像，并推荐论文（规则先按方向筛候选，再由大模型按完整画像重排并写推荐理由）。
-3. 打开一篇论文，生成个性化读前测试（大模型按画像与阅读目标出题），测出薄弱概念。
-4. 进入阅读前弹「补讲提示卡」；正文在薄弱概念首次出现处加下划线，点击弹出补讲卡，由大模型按「问卷偏好 + 本篇阅读目标」生成讲法，结尾给一句可复述的话。
-5. 补讲卡可展开「为什么这样讲」查看个性化依据、标记「懂了 / 还是不懂」；「懂了」会把该概念标记为已掌握并同步更新画像。
-6. 右侧「问 AI」可针对选中原文提问，回答会按篇内画像个性化。
-
-## 模型与接口
-
-- 模型调用统一经 [reader_worker.py](论径后端/reader_worker.py) 的 `complete_json`（读前出题、阅读方案、篇内问答、补讲、画像一句话、推荐重排）。
-- HTTP 接口为同源 `/api/reader/*`，完整约定见 [前后端接口约定](论径后端/前后端接口约定.md)。
-- 可用本机 Codex CLI 测试模型：在 `blog-v3` 运行 `node scripts/setup-python.mjs` 安装本地依赖，再 `node scripts/serve-codex.mjs`；找不到 CLI 时用 `QUESTIONNAIRE_CODEX_BIN` 指定路径，Python 用 `LUNJING_PYTHON` 指定。
+阅读接口由同源 `/api/reader/*` 提供。画像、方案、测验和阅读事件默认存入本地 SQLite，可用 `LUNJING_DATA_DIR` 指定数据目录。[前后端接口约定](论径后端/前后端接口约定.md)
 
 ## 测试
 
-- 后端：在 `论径后端` 运行 `python -B -m unittest discover`。
-- 前端：在 `复杂前端/lun-path` 运行 `npm test`（需本机无界面 Edge）。
+在仓库根目录运行后端和阅读接口回归，安装 Python 依赖后即可离线执行。
+
+```sh
+python -B -m unittest discover -s "./论径后端"
+node --test "./复杂前端/lun-path/scripts/test-reader-api.mjs"
+```
+
+如需检查前端构建，可在 `blog-v3` 运行 `npm run build`。藤蔓页面的浏览器测试可在 `复杂前端/lun-path` 运行 `npm test`，需本机安装 Microsoft Edge。
